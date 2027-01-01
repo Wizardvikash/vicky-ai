@@ -15,9 +15,10 @@ header{text-align:center;padding:18px 12px 4px}
 header h1{font-size:30px;letter-spacing:4px;background:linear-gradient(90deg,#37c8ff,#8ef1ff,#37c8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 header p{color:#9fc7e8;font-size:13px;margin-top:2px}
 #orbWrap{display:flex;justify-content:center;padding:18px 0 6px}
-#orb{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff 0%,#aef3ff 18%,#2fc4ff 45%,#0b5fd7 72%,#062a6e 100%);box-shadow:0 0 60px #1fb6ff,0 0 140px rgba(31,182,255,.55),inset 0 0 40px rgba(255,255,255,.5);animation:breathe 3.2s ease-in-out infinite;transition:transform .15s}
+#orb{width:170px;height:170px;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff 0%,#aef3ff 18%,#2fc4ff 45%,#0b5fd7 72%,#062a6e 100%);box-shadow:0 0 60px #1fb6ff,0 0 140px rgba(31,182,255,.55),inset 0 0 40px rgba(255,255,255,.5);animation:breathe 3.2s ease-in-out infinite;transition:transform .15s}
+#orb:active{transform:scale(.96)}
 #orb.speaking{animation:talk .45s ease-in-out infinite}
-#orb.listening{box-shadow:0 0 70px #2bff9d,0 0 150px rgba(43,255,157,.6),inset 0 0 40px rgba(255,255,255,.5)}
+#orb.listening{background:radial-gradient(circle at 38% 35%,#fff 0%,#c8ffe6 18%,#2bff9d 45%,#0a9d63 72%,#045c38 100%);box-shadow:0 0 70px #2bff9d,0 0 150px rgba(43,255,157,.65),inset 0 0 40px rgba(255,255,255,.5);animation:micpulse .8s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @keyframes talk{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
 #status{text-align:center;color:#9fc7e8;font-size:14px;min-height:20px;padding:4px}
@@ -57,8 +58,8 @@ small.foot{text-align:center;color:#6f93b5;font-size:11px;padding-bottom:8px}
 </head>
 <body>
 <header><h1>VICKY AI</h1><p>Namaste dost! Main Vicky hu, sabke liye free AI dost</p></header>
-<div id="orbWrap"><div id="orb"></div></div>
-<div id="status">Mic dabao ya type karo</div>
+<div id="orbWrap"><button id="orb" type="button" aria-label="Gola dabao, mic on hoga" title="Gola dabao, mic on hoga"></button></div>
+<div id="status">Upar gola dabao, mic on hoga — ya type karo</div>
 <button id="installBtn">📲 Install</button>
 <div id="chat"></div>
 <div id="apps">
@@ -180,11 +181,11 @@ small.foot{text-align:center;color:#6f93b5;font-size:11px;padding-bottom:8px}
 <input id="inp" placeholder="Yahan likho... jaise 25 guna 4" autocomplete="off">
 <button class="act" id="sendBtn" title="Bhejo">➤</button>
 </div>
-<small class="foot">Koi data collect nahi hota • Mic sirf button dabane par chalta hai</small>
+<small class="foot">Koi data collect nahi hota • Mic sirf gola ya mic button dabane par chalta hai</small>
 <script>
 const chat=document.getElementById('chat'),orb=document.getElementById('orb'),status=document.getElementById('status'),inp=document.getElementById('inp');
 function add(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
-function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[*#]/g,''));u.lang='hi-IN';u.rate=1.02;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('hi'));if(v)u.voice=v;u.onstart=()=>{orb.classList.add('speaking');status.textContent='Vicky bol raha hai...';};u.onend=()=>{orb.classList.remove('speaking');status.textContent='Mic dabao ya type karo';};speechSynthesis.speak(u);}catch(e){}}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[*#]/g,''));u.lang='hi-IN';u.rate=1.02;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('hi'));if(v)u.voice=v;u.onstart=()=>{orb.classList.add('speaking');status.textContent='Vicky bol raha hai...';};u.onend=()=>{orb.classList.remove('speaking');status.textContent='Upar gola dabao, mic on hoga — ya type karo';};speechSynthesis.speak(u);}catch(e){}}
 const jokes=['Teacher: Pappu, batao sabse tez kya hota hai? Pappu: Sir, bijli ka bill! Aata baad me hai, jhatka pehle deta hai!','Doctor: Tumhe aaram ki sakht zaroorat hai. Mareez: To phir bill bhi aaram se bhar dunga doctor sahab!','Pati: Aaj khana bahut accha bana hai! Patni: Sach? Pati: Haan, padosan ne banaya tha!','Student: Sir, main exam me fail ho gaya. Teacher: Koi baat nahi, Edison bhi fail hue the. Student: Sir, wo to bulb bana gaye, main kya banau, andhera?'];
 const moti=['Dost, haar mat maano. Roz thoda thoda aage badho, ek din manzil khud paas aayegi.','Mehnat kabhi bekaar nahi jaati. Aaj ki mehnat kal ki kamyabi hai.','Log kya kahenge ye sochoge to kuch nahi kar paoge. Apne sapne par dhyaan do.','Girna galti nahi hai, gir ke na uthna galti hai. Utho aur phir try karo!'];
 
@@ -293,10 +294,10 @@ document.getElementById('sendBtn').onclick=()=>{ask(inp.value);inp.value='';};
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'){ask(inp.value);inp.value='';}});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const micBtn=document.getElementById('micBtn');
-let listening=false;
-function micOff(){listening=false;micBtn.classList.remove('listening');orb.classList.remove('listening');micBtn.textContent='🎤';}
-micBtn.onclick=async()=>{
- if(listening)return;
+let listening=false,activeRec=null;
+function micOff(){listening=false;activeRec=null;micBtn.classList.remove('listening');orb.classList.remove('listening');micBtn.textContent='🎤';}
+async function toggleMic(){
+ if(listening){try{activeRec&&activeRec.stop();}catch(e){}micOff();status.textContent='Mic band ho gaya. Gola dabao, phir sununga';return;}
  if(!SR){status.textContent='Voice Chrome mein chalega, type karo';add('Dost, bolkar baat sirf Chrome browser mein chalti hai. Isi link ko Chrome mein kholo, ya neeche type karo.','vicky');return;}
  status.textContent='Mic ki permission maang raha hu... Allow dabao';
  try{
@@ -308,7 +309,7 @@ micBtn.onclick=async()=>{
   speak('Mic ki permission nahi mili. Allow dabao dost');
   return;
  }
- const rec=new SR();rec.lang='hi-IN';rec.interimResults=true;rec.maxAlternatives=1;
+ const rec=new SR();activeRec=rec;rec.lang='hi-IN';rec.interimResults=true;rec.maxAlternatives=1;
  rec.onstart=()=>{listening=true;micBtn.classList.add('listening');orb.classList.add('listening');micBtn.textContent='🟢';status.textContent='🎤 Sun raha hu, bolo...';};
  rec.onresult=e=>{
   let final='',interim='';
@@ -331,9 +332,11 @@ micBtn.onclick=async()=>{
    status.textContent='Awaaz saaf nahi aayi, phir try karo';
   }
  };
- rec.onend=()=>{micOff();if(status.textContent.startsWith('🎤'))status.textContent='Mic dabao ya type karo';};
- try{rec.start();}catch(e){micOff();status.textContent='Mic phir dabao dost';}
-};
+ rec.onend=()=>{micOff();if(status.textContent.startsWith('🎤'))status.textContent='Upar gola dabao, mic on hoga — ya type karo';};
+ try{rec.start();}catch(e){micOff();status.textContent='Gola phir dabao dost';}
+}
+micBtn.onclick=toggleMic;
+orb.onclick=toggleMic;
 let deferred=null;
 const installBtn=document.getElementById('installBtn');
 if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){installBtn.textContent='✓ Install ho gaya';}
@@ -346,7 +349,7 @@ installBtn.onclick=async()=>{
  status.textContent='Chrome ⋮ → Install app dabao';
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-add('Namaste dost! Main VICKY AI hu, sabke liye free. Mic dabakar bolo ya neeche likho, main jawab dunga.','vicky');
+add('Namaste dost! Main VICKY AI hu, sabke liye free. Upar gola dabakar bolo ya neeche likho, main jawab dunga.','vicky');
 </script>
 </body>
 </html>
