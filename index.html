@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VICKY AI</title>
+<meta name="theme-color" content="#050a1e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+body{background:radial-gradient(1000px 600px at 50% -10%,#123a7a,#050a1e 60%);color:#eaf6ff;min-height:100dvh;display:flex;flex-direction:column}
+header{text-align:center;padding:18px 12px 4px}
+header h1{font-size:30px;letter-spacing:4px;background:linear-gradient(90deg,#37c8ff,#8ef1ff,#37c8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:#9fc7e8;font-size:13px;margin-top:2px}
+#orbWrap{display:flex;justify-content:center;padding:18px 0 6px}
+#orb{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff 0%,#aef3ff 18%,#2fc4ff 45%,#0b5fd7 72%,#062a6e 100%);box-shadow:0 0 60px #1fb6ff,0 0 140px rgba(31,182,255,.55),inset 0 0 40px rgba(255,255,255,.5);animation:breathe 3.2s ease-in-out infinite;transition:transform .15s}
+#orb.speaking{animation:talk .45s ease-in-out infinite}
+#orb.listening{box-shadow:0 0 70px #2bff9d,0 0 150px rgba(43,255,157,.6),inset 0 0 40px rgba(255,255,255,.5)}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes talk{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
+#status{text-align:center;color:#9fc7e8;font-size:14px;min-height:20px;padding:4px}
+#chat{flex:1;overflow-y:auto;padding:12px;max-width:640px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.msg{padding:10px 14px;border-radius:16px;max-width:85%;line-height:1.45;font-size:15px;white-space:pre-wrap}
+.me{align-self:flex-end;background:#0b5fd7;border-bottom-right-radius:4px}
+.vicky{align-self:flex-start;background:rgba(255,255,255,.09);border:1px solid rgba(120,200,255,.35);border-bottom-left-radius:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;max-width:640px;margin:0 auto;width:100%}
+.chip{flex:none;background:rgba(55,200,255,.15);border:1px solid rgba(55,200,255,.5);color:#cdeeff;padding:8px 14px;border-radius:20px;font-size:13px;cursor:pointer}
+#bar{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;width:100%}
+#inp{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(120,200,255,.4);color:#fff;border-radius:24px;padding:13px 16px;font-size:16px;outline:none}
+button.act{width:50px;height:50px;border-radius:50%;border:none;font-size:21px;cursor:pointer;background:linear-gradient(145deg,#1fb6ff,#0b5fd7);color:#fff;flex:none}
+#micBtn{background:linear-gradient(145deg,#2bff9d,#0a9d63)}
+#installBtn{display:none;margin:4px auto;background:linear-gradient(145deg,#ffb02e,#ff7a1a);color:#fff;border:none;padding:11px 22px;border-radius:24px;font-size:15px;font-weight:700;cursor:pointer}
+small.foot{text-align:center;color:#6f93b5;font-size:11px;padding-bottom:8px}
+</style>
+</head>
+<body>
+<header><h1>VICKY AI</h1><p>Namaste Vikash! Main Vicky hu, tumhara apna AI dost</p></header>
+<div id="orbWrap"><div id="orb"></div></div>
+<div id="status">Mic dabao ya type karo</div>
+<button id="installBtn">📲 App Install Karo</button>
+<div id="chat"></div>
+<div class="chips">
+<button class="chip" onclick="ask('time kya hai')">🕐 Time</button>
+<button class="chip" onclick="ask('ek joke sunao')">😂 Joke</button>
+<button class="chip" onclick="ask('motivation do')">💪 Motivation</button>
+<button class="chip" onclick="ask('dsssb padhai tips')">📚 Padhai Tips</button>
+<button class="chip" onclick="ask('youtube tips')">▶️ YouTube Tips</button>
+<button class="chip" onclick="ask('instagram tips')">📸 Instagram Tips</button>
+</div>
+<div id="bar">
+<button class="act" id="micBtn" title="Bolkar poochho">🎤</button>
+<input id="inp" placeholder="Yahan likho... jaise 25 guna 4" autocomplete="off">
+<button class="act" id="sendBtn" title="Bhejo">➤</button>
+</div>
+<small class="foot">Koi data collect nahi hota • Mic sirf button dabane par chalta hai</small>
+<script>
+const chat=document.getElementById('chat'),orb=document.getElementById('orb'),status=document.getElementById('status'),inp=document.getElementById('inp');
+function add(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[*#]/g,''));u.lang='hi-IN';u.rate=1.02;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('hi'));if(v)u.voice=v;u.onstart=()=>{orb.classList.add('speaking');status.textContent='Vicky bol raha hai...';};u.onend=()=>{orb.classList.remove('speaking');status.textContent='Mic dabao ya type karo';};speechSynthesis.speak(u);}catch(e){}}
+const jokes=['Teacher: Pappu, batao sabse tez kya hota hai? Pappu: Sir, bijli ka bill! Aata baad me hai, jhatka pehle deta hai!','Doctor: Tumhe aaram ki sakht zaroorat hai. Mareez: To phir bill bhi aaram se bhar dunga doctor sahab!','Pati: Aaj khana bahut accha bana hai! Patni: Sach? Pati: Haan, padosan ne banaya tha!','Student: Sir, main exam me fail ho gaya. Teacher: Koi baat nahi, Edison bhi fail hue the. Student: Sir, wo to bulb bana gaye, main kya banau, andhera?'];
+const moti=['Vikash, haar mat maano. Roz thoda thoda aage badho, ek din manzil khud paas aayegi.','Mehnat kabhi bekaar nahi jaati. Aaj ki mehnat kal ki kamyabi hai.','Log kya kahenge ye sochoge to kuch nahi kar paoge. Apne sapne par dhyaan do.','Girna galti nahi hai, gir ke na uthna galti hai. Utho aur phir try karo!'];
+function brain(raw){
+ const q=' '+raw.toLowerCase().trim()+' ';
+ const has=(...ws)=>ws.some(w=>q.includes(w));
+ // calculator
+ let m=raw.replace(/,/g,'').match(/(-?\d+(?:\.\d+)?)\s*(guna|multiply|x|\*|plus|jama|\+|minus|ghata|-|bhag|divide|\/)\s*(-?\d+(?:\.\d+)?)/i);
+ if(m){const a=parseFloat(m[1]),b=parseFloat(m[3]),op=m[2].toLowerCase();let r;
+  if(['guna','multiply','x','*'].includes(op))r=a*b;
+  else if(['plus','jama','+'].includes(op))r=a+b;
+  else if(['minus','ghata','-'].includes(op))r=a-b;
+  else r=b===0?'zero se bhag nahi hota':a/b;
+  return a+' '+op+' '+b+' = '+r;}
+ if(has('time','samay','baje')){const d=new Date();return 'Abhi time hai '+d.toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'})+' .';}
+ if(has('date','tarikh','aaj kya din','din kya')){const d=new Date();return 'Aaj '+d.toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' hai.';}
+ if(has('joke','hasao','funny'))return jokes[Math.floor(Math.random()*jokes.length)];
+ if(has('motivation','hausla','haar','thak','sad','udaas','pareshan'))return moti[Math.floor(Math.random()*moti.length)];
+ if(has('dsssb','padhai','exam','pariksha','study'))return 'DSSSB padhai tips: 1) Roz subah ke notes dhyaan se padho. 2) Roz 25 MCQ practice karo, galti wale dobara dekho. 3) Hindi, GK aur Special Education par zyada dhyaan do. 4) Raat ko sone se pehle din bhar ka revision karo. Exam 15 January 2027 ko hai, tum kar sakte ho Vikash!';
+ if(has('youtube','shorts','video','channel'))return 'YouTube tips: 1) Jo trend kare usi par turant video banao. 2) Pehle 2 second me zor ka hook do. 3) Roz ek hi time par video daalo. 4) Thumbnail bada aur saaf rakho. 5) Dusre ka clip copy mat karo, apni original video banao.';
+ if(has('instagram','reel','insta'))return 'Instagram tips: 1) Roz subah reel daalo. 2) Har din naya hook do. 3) Pehle 2 second me logon ko roko. 4) Comment me sawaal poochho taaki log jawab dein. 5) Share karne ko bolo.';
+ if(has('tumhara naam','tera naam','kaun ho','kon ho'))return 'Main VICKY AI hu, Vikash ka apna AI dost. Main time, hisaab, joke, padhai aur video tips me madad kar sakta hu.';
+ if(has('namaste','hello','hi ','hey','ram ram'))return 'Namaste Vikash! Kaise ho? Kuch poochhna hai to bolo, main hazir hu.';
+ if(has('kaise ho','kaisa hai','kya haal'))return 'Main bilkul badhiya hu Vikash! Tum batao, aaj kya karna hai?';
+ if(has('shukriya','thank','dhanyavaad'))return 'Koi baat nahi Vikash, ye to mera kaam hai. Aur kuch chahiye to bolo.';
+ if(has('paisa','kamai','earning','paise'))return 'Paise ke liye sachchi mehnat hi kaam aati hai Vikash. Channel aur challenge par lage raho, kisi jhoothe earning app ke chakkar me mat pado, aur kisi ko OTP ya paisa mat do.';
+ if(has('behen','shaadi','shadi','challenge'))return 'Behen ki shaadi ka challenge zaroor pura hoga Vikash. Roz reel daalo, naya hook do, aur sachchi appeal karo. Main tumhare saath hu.';
+ if(has('bye','alvida','so raha','good night'))return 'Theek hai Vikash, aaram karo. Kal phir baat karenge. Shubh raatri!';
+ if(has('kya kar sakte','kya kya','help','madad'))return 'Main ye kar sakta hu: time aur date batana, hisaab karna (jaise 25 guna 4), joke sunana, motivation dena, DSSSB padhai tips, YouTube aur Instagram tips. Bolkar ya likhkar poochho.';
+ return 'Ye baat main abhi samajh nahi paya Vikash. Main time, hisaab, joke, motivation, padhai tips aur video tips me madad kar sakta hu. Aise poochh ke dekho: "ek joke sunao" ya "25 guna 4".';
+}
+function ask(t){if(!t||!t.trim())return;add(t,'me');const r=brain(t);setTimeout(()=>{add(r,'vicky');speak(r);},250);}
+document.getElementById('sendBtn').onclick=()=>{ask(inp.value);inp.value='';};
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'){ask(inp.value);inp.value='';}});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.getElementById('micBtn').onclick=()=>{
+ if(!SR){status.textContent='Is browser me voice nahi chalta, type karo';add('Is browser me bolkar baat nahi ho sakti, Chrome me kholo ya type karo.','vicky');return;}
+ const rec=new SR();rec.lang='hi-IN';rec.interimResults=false;
+ rec.onstart=()=>{orb.classList.add('listening');status.textContent='Sun raha hu... bolo';};
+ rec.onresult=e=>{ask(e.results[0][0].transcript);};
+ rec.onerror=()=>{status.textContent='Awaaz saaf nahi aayi, phir try karo';};
+ rec.onend=()=>{orb.classList.remove('listening');};
+ rec.start();
+};
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('installBtn').style.display='block';});
+document.getElementById('installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;document.getElementById('installBtn').style.display='none';}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+add('Namaste Vikash! Main VICKY AI hu. Mic dabakar bolo ya neeche likho, main jawab dunga.','vicky');
+</script>
+</body>
+</html>
