@@ -42,6 +42,12 @@ button.act{width:50px;height:50px;border-radius:50%;border:none;font-size:21px;c
 .panelbox button{background:#0b5fd7;color:#fff;border:none;padding:9px 14px;border-radius:18px;cursor:pointer;margin-right:6px}
 .panelbox li{margin:6px 0 6px 18px;font-size:14px}
 #camVid,#camImg{width:100%;border-radius:12px;display:none}
+.hub{max-width:640px;margin:0 auto;width:100%;padding:8px 12px}
+.hub h2{font-size:17px;margin:6px 0}
+.hub p{font-size:13px;color:#9fc7e8;line-height:1.5;margin-bottom:8px}
+.hubgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hubgrid button{background:linear-gradient(145deg,rgba(55,200,255,.22),rgba(11,95,215,.25));border:1px solid rgba(120,200,255,.5);color:#fff;border-radius:14px;padding:12px 4px;font-size:13px;cursor:pointer}
+.hubgrid button b{display:block;font-size:20px;margin-bottom:3px}
 small.foot{text-align:center;color:#6f93b5;font-size:11px;padding-bottom:8px}
 </style>
 </head>
@@ -69,12 +75,39 @@ small.foot{text-align:center;color:#6f93b5;font-size:11px;padding-bottom:8px}
 <button class="app" onclick="ask('aaj ki khabar')"><b>📰</b>Khabar</button>
 <button class="app" onclick="ask('gk sawal poochho')"><b>🧠</b>GK Sawal</button>
 </div>
+
+<div class="hub">
+<h2>🤖 AI HUB — Sab AI Ek Jagah, Free</h2>
+<p>Sach baat: bina API key ke sab AI ka API free nahi milta. Isliye yahan free official website ke button hain, free limit website par hoti hai. Paisa nahi lagega agar free limit mein raho. Apni free Gemini key daalo to Vicky ke andar hi jawab milega.</p>
+<div class="hubgrid">
+<button onclick="openAI('chatgpt')"><b>💬</b>ChatGPT</button>
+<button onclick="openAI('gemini')"><b>✨</b>Gemini</button>
+<button onclick="openAI('copilot')"><b>🪟</b>Copilot</button>
+<button onclick="openAI('perplexity')"><b>🔎</b>Perplexity</button>
+<button onclick="openAI('claude')"><b>🧡</b>Claude</button>
+<button onclick="openAI('meta')"><b>♾️</b>Meta AI</button>
+<button onclick="openAI('leonardo')"><b>🎨</b>Photo Leonardo</button>
+<button onclick="openAI('ideogram')"><b>🖼️</b>Photo Ideogram</button>
+<button onclick="openAI('runway')"><b>🎬</b>Video Runway</button>
+<button onclick="openAI('kling')"><b>🎥</b>Video Kling</button>
+<button onclick="openAI('suno')"><b>🎵</b>Gaana Suno</button>
+<button onclick="togglePanel('aiPanel')"><b>🔑</b>Gemini Key / Prompt</button>
+</div>
+</div>
 <div id="panel">
 <div class="panelbox" id="callPanel"><h3>📞 Call / WhatsApp</h3><input id="callNum" inputmode="tel" placeholder="Number likho, jaise 9876543210"><input id="waMsg" placeholder="WhatsApp message (chaaho to)"><button onclick="doCall()">Call kholo</button><button onclick="doWa()">WhatsApp bhejo</button></div>
 <div class="panelbox" id="timerPanel"><h3>⏰ Alarm / Timer / Reminder</h3><input id="timerMin" inputmode="numeric" placeholder="Kitne minute baad? jaise 5"><input id="timerText" placeholder="Yaad kya dilana hai?"><button onclick="setTimer()">Lagao</button><div id="timerInfo"></div></div>
 <div class="panelbox" id="notePanel"><h3>📝 Notes (phone mein save)</h3><input id="noteText" placeholder="Note likho"><button onclick="addNote()">Save karo</button><ul id="noteList"></ul></div>
 <div class="panelbox" id="todoPanel"><h3>✅ To-Do List</h3><input id="todoText" placeholder="Kaam likho"><button onclick="addTodo()">Add karo</button><ul id="todoList"></ul></div>
 <div class="panelbox" id="camPanel"><h3>📷 Camera / Torch</h3><video id="camVid" autoplay playsinline></video><img id="camImg"><button onclick="startCam()">Camera kholo</button><button onclick="snap()">Photo khicho</button><button onclick="torch()">Torch on/off</button><button onclick="stopCam()">Band karo</button><div>Photo yahi dikhegi, kahin upload nahi hogi.</div></div>
+
+<div class="panelbox" id="aiPanel"><h3>🔑 Apni Free Gemini Key + Photo/Video Prompt</h3>
+<p style="font-size:13px;line-height:1.5;margin-bottom:8px">Key sirf tumhare phone browser mein save hogi, kahin bheji nahi jayegi. Key na ho to upar wale free website button use karo. Free key lene ke liye Google AI Studio kholo.</p>
+<input id="gemKey" type="password" placeholder="Apni Gemini API key yahan daalo">
+<button onclick="saveGemKey()">Key Save Karo</button><button onclick="window.open('https://aistudio.google.com/apikey','_blank')">Free Key Lo</button>
+<input id="aiAsk" placeholder="Gemini se poochho... ya photo/video prompt likho" style="margin-top:10px">
+<button onclick="askGemini()">Gemini Se Jawab Lo</button><button onclick="makePrompt('photo')">Photo Prompt Banao</button><button onclick="makePrompt('video')">Video Prompt Banao</button>
+<div id="aiOut" style="white-space:pre-wrap;font-size:14px;line-height:1.5;margin-top:8px"></div></div>
 </div>
 <div class="chips">
 <button class="chip" onclick="ask('time kya hai')">🕐 Time</button>
@@ -117,6 +150,13 @@ async function startCam(){try{camStream=await navigator.mediaDevices.getUserMedi
 function snap(){const v=document.getElementById('camVid');if(!camStream){add('Pehle camera kholo.','vicky');return;}const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const img=document.getElementById('camImg');img.src=c.toDataURL('image/png');img.style.display='block';add('Photo khich gayi, yahi hai, upload nahi hui.','vicky');}
 async function torch(){if(!camStream)await startCam();try{const track=camStream.getVideoTracks()[0];torchOn=!torchOn;await track.applyConstraints({advanced:[{torch:torchOn}]});add(torchOn?'Torch on ho gayi.':'Torch band ho gayi.','vicky');}catch(e){add('Is phone/browser mein torch nahi chal rahi Vikash.','vicky');}}
 function stopCam(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;document.getElementById('camVid').style.display='none';}
+
+const aiLinks={chatgpt:'https://chatgpt.com',gemini:'https://gemini.google.com',copilot:'https://copilot.microsoft.com',perplexity:'https://www.perplexity.ai',claude:'https://claude.ai',meta:'https://www.meta.ai',leonardo:'https://leonardo.ai',ideogram:'https://ideogram.ai',runway:'https://runwayml.com',kling:'https://klingai.com',suno:'https://suno.com'};
+function openAI(k){window.open(aiLinks[k],'_blank');add(k+' ki free website khol di. Free limit website par hogi.','vicky');speak(k+' khol diya');}
+function saveGemKey(){const k=document.getElementById('gemKey').value.trim();if(!k){add('Pehle key daalo Vikash.','vicky');return;}localStorage.setItem('vickyGeminiKey',k);document.getElementById('gemKey').value='';add('Key save ho gayi, sirf tumhare phone mein hai. Ab Gemini se poochh sakte ho.','vicky');}
+async function askGemini(){const key=localStorage.getItem('vickyGeminiKey');const q=document.getElementById('aiAsk').value.trim();const out=document.getElementById('aiOut');if(!q){out.textContent='Pehle sawal likho.';return;}if(!key){out.textContent='Key nahi hai. Upar Gemini button se free website use karo, ya free key daalo.';return;}out.textContent='Gemini soch raha hai...';try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Hindi/Hinglish mein simple jawab do: '+q}]}]})});const d=await r.json();const t=d.candidates&&d.candidates[0]&&d.candidates[0].content.parts.map(x=>x.text).join('')||'Jawab nahi aaya, key ya free limit check karo.';out.textContent=t;add(t,'vicky');speak(t);}catch(e){out.textContent='Gemini se baat nahi ho payi. Net ya key check karo.';}}
+function makePrompt(kind){const q=document.getElementById('aiAsk').value.trim()||'ek ladka gullak ke saath khada hai, behen ki shaadi ka sapna';const p=kind==='photo'?('Photo prompt: '+q+', bright colours, 3D cartoon style, saaf chehra, vertical 9:16, high quality, no text, no watermark. Isko Leonardo ya Ideogram mein paste karo.'):('Video prompt: '+q+', character insaan jaise bole, lips band bhi hon, natural reaction, camera stable, vertical 9:16, 10 second, bright light, no text, no watermark. Isko Runway ya Kling mein paste karo.');document.getElementById('aiOut').textContent=p;add(p,'vicky');speak('Prompt bana diya Vikash');}
+
 const gk=[['Bharat ki rajdhani kya hai? Jawab: New Delhi','Bharat ka rashtriya pashu kaun sa hai? Jawab: Bengal Tiger','Rajasthan ki rajdhani kya hai? Jawab: Jaipur','Pani ka chemical formula kya hai? Jawab: H2O','Bharat ke pehle rashtrapati kaun the? Jawab: Dr Rajendra Prasad']][0];
 
 function brain(raw){
@@ -159,6 +199,10 @@ function brain(raw){
  if(has('paisa','kamai','earning','paise'))return 'Paise ke liye sachchi mehnat hi kaam aati hai Vikash. Channel aur challenge par lage raho, kisi jhoothe earning app ke chakkar me mat pado, aur kisi ko OTP ya paisa mat do.';
  if(has('behen','shaadi','shadi','challenge'))return 'Behen ki shaadi ka challenge zaroor pura hoga Vikash. Roz reel daalo, naya hook do, aur sachchi appeal karo. Main tumhare saath hu.';
  if(has('bye','alvida','so raha','good night'))return 'Theek hai Vikash, aaram karo. Kal phir baat karenge. Shubh raatri!';
+ if(has('chatgpt','gemini','copilot','perplexity','claude','meta ai','leonardo','ideogram','runway','kling','suno')){for(const k in aiLinks){if(q.includes(k.replace('meta','meta ai'))||q.includes(k)){setTimeout(()=>openAI(k),600);return k+' ki free website khol raha hu.';}}}
+ if(has('photo banao','photo banwana','image banao')){togglePanel('aiPanel');return 'Photo ke liye upar prompt likho, phir Photo Prompt Banao dabao. Leonardo/Ideogram free website bhi upar hai.';}
+ if(has('video banao','video banwana')){togglePanel('aiPanel');return 'Video ke liye upar prompt likho, phir Video Prompt Banao dabao. Runway/Kling free website bhi upar hai.';}
+ if(has('ai hub','sab ai','ai tools'))return 'AI Hub upar hai Vikash. ChatGPT, Gemini, Copilot, Perplexity, Claude, Meta AI, photo, video, gaana sab free website button se khulega.';
  if(has('kya kar sakte','kya kya','help','madad'))return 'Main ye sab kar sakta hu: YouTube Instagram WhatsApp Telegram Google Maps Blinkit kholna, call ka dialer, WhatsApp message, timer/alarm, notes, to-do list, camera/torch, mausam, khabar, gaana, battery, GK sawal, time, hisaab, joke, motivation, padhai aur video tips. Bolo: youtube kholo.';
  return 'Ye baat main abhi samajh nahi paya Vikash. Main time, hisaab, joke, motivation, padhai tips aur video tips me madad kar sakta hu. Aise poochh ke dekho: "ek joke sunao" ya "25 guna 4".';
 }
