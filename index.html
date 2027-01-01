@@ -48,6 +48,7 @@ button.act{width:50px;height:50px;border-radius:50%;border:none;font-size:21px;c
 .hubgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .hubgrid button{background:linear-gradient(145deg,rgba(55,200,255,.22),rgba(11,95,215,.25));border:1px solid rgba(120,200,255,.5);color:#fff;border-radius:14px;padding:12px 4px;font-size:13px;cursor:pointer}
 .hubgrid button b{display:block;font-size:20px;margin-bottom:3px}
+.hubcat{font-size:14px;color:#8ef1ff;margin:14px 0 7px;letter-spacing:.3px}
 small.foot{text-align:center;color:#6f93b5;font-size:11px;padding-bottom:8px}
 </style>
 </head>
@@ -77,20 +78,70 @@ small.foot{text-align:center;color:#6f93b5;font-size:11px;padding-bottom:8px}
 </div>
 
 <div class="hub">
-<h2>🤖 AI HUB — Sab AI Ek Jagah, Free</h2>
-<p>Sach baat: bina API key ke sab AI ka API free nahi milta. Isliye yahan free official website ke button hain, free limit website par hoti hai. Paisa nahi lagega agar free limit mein raho. Apni free Gemini key daalo to Vicky ke andar hi jawab milega.</p>
+<h2>🤖 AI HUB — Duniya Ke Bade AI, Ek Jagah, Free</h2>
+<p>Sach baat Vikash: duniya ke sab AI ek jagah API se free nahi hote, har company apna alag hisaab rakhti hai. Isliye yahan sab bade free AI tools ek jagah button se khulenge, free limit usi website ki hogi. Paisa nahi lagega agar free limit mein raho. Apni free Gemini key daalo to Vicky ke andar hi jawab milega.</p>
+
+<h3 class="hubcat">💬 Chat / Baat-cheet AI</h3>
 <div class="hubgrid">
 <button onclick="openAI('chatgpt')"><b>💬</b>ChatGPT</button>
 <button onclick="openAI('gemini')"><b>✨</b>Gemini</button>
+<button onclick="openAI('claude')"><b>🧡</b>Claude</button>
 <button onclick="openAI('copilot')"><b>🪟</b>Copilot</button>
 <button onclick="openAI('perplexity')"><b>🔎</b>Perplexity</button>
-<button onclick="openAI('claude')"><b>🧡</b>Claude</button>
 <button onclick="openAI('meta')"><b>♾️</b>Meta AI</button>
-<button onclick="openAI('leonardo')"><b>🎨</b>Photo Leonardo</button>
-<button onclick="openAI('ideogram')"><b>🖼️</b>Photo Ideogram</button>
-<button onclick="openAI('runway')"><b>🎬</b>Video Runway</button>
-<button onclick="openAI('kling')"><b>🎥</b>Video Kling</button>
-<button onclick="openAI('suno')"><b>🎵</b>Gaana Suno</button>
+<button onclick="openAI('grok')"><b>🚀</b>Grok</button>
+<button onclick="openAI('deepseek')"><b>🐋</b>DeepSeek</button>
+<button onclick="openAI('qwen')"><b>🌐</b>Qwen</button>
+<button onclick="openAI('kimi')"><b>🌙</b>Kimi</button>
+</div>
+
+<h3 class="hubcat">🎨 Photo Banane Wale AI</h3>
+<div class="hubgrid">
+<button onclick="openAI('leonardo')"><b>🎨</b>Leonardo</button>
+<button onclick="openAI('ideogram')"><b>🖼️</b>Ideogram</button>
+<button onclick="openAI('firefly')"><b>🔥</b>Firefly</button>
+<button onclick="openAI('bingimage')"><b>🖌️</b>Bing Image Creator</button>
+<button onclick="openAI('stablediffusion')"><b>🌈</b>Stable Diffusion</button>
+<button onclick="togglePanel('aiPanel')"><b>✍️</b>Photo Prompt Banao</button>
+</div>
+
+<h3 class="hubcat">🎬 Video Banane Wale AI</h3>
+<div class="hubgrid">
+<button onclick="openAI('runway')"><b>🎬</b>Runway</button>
+<button onclick="openAI('kling')"><b>🎥</b>Kling</button>
+<button onclick="openAI('pika')"><b>⚡</b>Pika</button>
+<button onclick="openAI('luma')"><b>🌟</b>Luma</button>
+<button onclick="openAI('hailuo')"><b>🌊</b>Hailuo</button>
+<button onclick="openAI('capcut')"><b>✂️</b>CapCut</button>
+</div>
+
+<h3 class="hubcat">🎵 Gaana / Awaaz AI</h3>
+<div class="hubgrid">
+<button onclick="openAI('suno')"><b>🎵</b>Suno</button>
+<button onclick="openAI('udio')"><b>🎧</b>Udio</button>
+<button onclick="openAI('elevenlabs')"><b>🗣️</b>ElevenLabs</button>
+</div>
+
+<h3 class="hubcat">💻 Code / Website Banane Wale AI</h3>
+<div class="hubgrid">
+<button onclick="openAI('githubcopilot')"><b>🐙</b>GitHub Copilot</button>
+<button onclick="openAI('cursor')"><b>🖱️</b>Cursor</button>
+<button onclick="openAI('replit')"><b>🧑‍💻</b>Replit</button>
+<button onclick="openAI('v0')"><b>▲</b>v0</button>
+</div>
+
+<h3 class="hubcat">📚 Padhai / Notes / Design AI</h3>
+<div class="hubgrid">
+<button onclick="openAI('notebooklm')"><b>📓</b>NotebookLM</button>
+<button onclick="openAI('gamma')"><b>📊</b>Gamma</button>
+<button onclick="openAI('canva')"><b>🎨</b>Canva</button>
+<button onclick="openAI('notionai')"><b>📝</b>Notion AI</button>
+</div>
+
+<h3 class="hubcat">🔎 Search AI</h3>
+<div class="hubgrid">
+<button onclick="openAI('perplexity')"><b>🔎</b>Perplexity</button>
+<button onclick="openAI('you')"><b>🔍</b>You.com</button>
 <button onclick="togglePanel('aiPanel')"><b>🔑</b>Gemini Key / Prompt</button>
 </div>
 </div>
@@ -151,7 +202,7 @@ function snap(){const v=document.getElementById('camVid');if(!camStream){add('Pe
 async function torch(){if(!camStream)await startCam();try{const track=camStream.getVideoTracks()[0];torchOn=!torchOn;await track.applyConstraints({advanced:[{torch:torchOn}]});add(torchOn?'Torch on ho gayi.':'Torch band ho gayi.','vicky');}catch(e){add('Is phone/browser mein torch nahi chal rahi Vikash.','vicky');}}
 function stopCam(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;document.getElementById('camVid').style.display='none';}
 
-const aiLinks={chatgpt:'https://chatgpt.com',gemini:'https://gemini.google.com',copilot:'https://copilot.microsoft.com',perplexity:'https://www.perplexity.ai',claude:'https://claude.ai',meta:'https://www.meta.ai',leonardo:'https://leonardo.ai',ideogram:'https://ideogram.ai',runway:'https://runwayml.com',kling:'https://klingai.com',suno:'https://suno.com'};
+const aiLinks={chatgpt:'https://chatgpt.com',gemini:'https://gemini.google.com',claude:'https://claude.ai',copilot:'https://copilot.microsoft.com',perplexity:'https://www.perplexity.ai',meta:'https://www.meta.ai',grok:'https://grok.com',deepseek:'https://chat.deepseek.com',qwen:'https://chat.qwen.ai',kimi:'https://www.kimi.com',leonardo:'https://leonardo.ai',ideogram:'https://ideogram.ai',firefly:'https://firefly.adobe.com',bingimage:'https://www.bing.com/images/create',stablediffusion:'https://stability.ai',runway:'https://runwayml.com',kling:'https://klingai.com',pika:'https://pika.art',luma:'https://lumalabs.ai',hailuo:'https://hailuoai.video',capcut:'https://www.capcut.com',suno:'https://suno.com',udio:'https://www.udio.com',elevenlabs:'https://elevenlabs.io',githubcopilot:'https://github.com/features/copilot',cursor:'https://cursor.com',replit:'https://replit.com',v0:'https://v0.app',notebooklm:'https://notebooklm.google.com',gamma:'https://gamma.app',canva:'https://www.canva.com',notionai:'https://www.notion.com/product/ai',you:'https://you.com'};
 function openAI(k){window.open(aiLinks[k],'_blank');add(k+' ki free website khol di. Free limit website par hogi.','vicky');speak(k+' khol diya');}
 function saveGemKey(){const k=document.getElementById('gemKey').value.trim();if(!k){add('Pehle key daalo Vikash.','vicky');return;}localStorage.setItem('vickyGeminiKey',k);document.getElementById('gemKey').value='';add('Key save ho gayi, sirf tumhare phone mein hai. Ab Gemini se poochh sakte ho.','vicky');}
 async function askGemini(){const key=localStorage.getItem('vickyGeminiKey');const q=document.getElementById('aiAsk').value.trim();const out=document.getElementById('aiOut');if(!q){out.textContent='Pehle sawal likho.';return;}if(!key){out.textContent='Key nahi hai. Upar Gemini button se free website use karo, ya free key daalo.';return;}out.textContent='Gemini soch raha hai...';try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Hindi/Hinglish mein simple jawab do: '+q}]}]})});const d=await r.json();const t=d.candidates&&d.candidates[0]&&d.candidates[0].content.parts.map(x=>x.text).join('')||'Jawab nahi aaya, key ya free limit check karo.';out.textContent=t;add(t,'vicky');speak(t);}catch(e){out.textContent='Gemini se baat nahi ho payi. Net ya key check karo.';}}
@@ -199,10 +250,11 @@ function brain(raw){
  if(has('paisa','kamai','earning','paise'))return 'Paise ke liye sachchi mehnat hi kaam aati hai Vikash. Channel aur challenge par lage raho, kisi jhoothe earning app ke chakkar me mat pado, aur kisi ko OTP ya paisa mat do.';
  if(has('behen','shaadi','shadi','challenge'))return 'Behen ki shaadi ka challenge zaroor pura hoga Vikash. Roz reel daalo, naya hook do, aur sachchi appeal karo. Main tumhare saath hu.';
  if(has('bye','alvida','so raha','good night'))return 'Theek hai Vikash, aaram karo. Kal phir baat karenge. Shubh raatri!';
- if(has('chatgpt','gemini','copilot','perplexity','claude','meta ai','leonardo','ideogram','runway','kling','suno')){for(const k in aiLinks){if(q.includes(k.replace('meta','meta ai'))||q.includes(k)){setTimeout(()=>openAI(k),600);return k+' ki free website khol raha hu.';}}}
+ const aiNames={chatgpt:'chatgpt',gemini:'gemini',claude:'claude',copilot:'copilot',perplexity:'perplexity','meta ai':'meta',grok:'grok',deepseek:'deepseek',qwen:'qwen',kimi:'kimi',leonardo:'leonardo',ideogram:'ideogram',firefly:'firefly','bing image':'bingimage','stable diffusion':'stablediffusion',runway:'runway',kling:'kling',pika:'pika',luma:'luma',hailuo:'hailuo',capcut:'capcut',suno:'suno',udio:'udio',elevenlabs:'elevenlabs','github copilot':'githubcopilot',cursor:'cursor',replit:'replit',v0:'v0',notebooklm:'notebooklm',gamma:'gamma',canva:'canva','notion ai':'notionai',notion:'notionai','you.com':'you'};
+ for(const name in aiNames){if(q.includes(name)&&(q.includes('kholo')||q.includes('khol')||q.includes('open')||q.includes('chalao'))){const k=aiNames[name];setTimeout(()=>openAI(k),600);return name+' ki free website khol raha hu.';}}
  if(has('photo banao','photo banwana','image banao')){togglePanel('aiPanel');return 'Photo ke liye upar prompt likho, phir Photo Prompt Banao dabao. Leonardo/Ideogram free website bhi upar hai.';}
  if(has('video banao','video banwana')){togglePanel('aiPanel');return 'Video ke liye upar prompt likho, phir Video Prompt Banao dabao. Runway/Kling free website bhi upar hai.';}
- if(has('ai hub','sab ai','ai tools'))return 'AI Hub upar hai Vikash. ChatGPT, Gemini, Copilot, Perplexity, Claude, Meta AI, photo, video, gaana sab free website button se khulega.';
+ if(has('ai hub','sab ai','ai tools'))return 'AI Hub upar hai Vikash. Chat, photo, video, gaana, code, padhai aur search ke sab bade AI free website button se khulenge. Duniya ke sab AI API se free nahi hote, free limit website ki hogi.';
  if(has('kya kar sakte','kya kya','help','madad'))return 'Main ye sab kar sakta hu: YouTube Instagram WhatsApp Telegram Google Maps Blinkit kholna, call ka dialer, WhatsApp message, timer/alarm, notes, to-do list, camera/torch, mausam, khabar, gaana, battery, GK sawal, time, hisaab, joke, motivation, padhai aur video tips. Bolo: youtube kholo.';
  return 'Ye baat main abhi samajh nahi paya Vikash. Main time, hisaab, joke, motivation, padhai tips aur video tips me madad kar sakta hu. Aise poochh ke dekho: "ek joke sunao" ya "25 guna 4".';
 }
