@@ -30,7 +30,10 @@ header p{color:#9fc7e8;font-size:13px;margin-top:2px}
 #bar{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;width:100%}
 #inp{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(120,200,255,.4);color:#fff;border-radius:24px;padding:13px 16px;font-size:16px;outline:none}
 button.act{width:50px;height:50px;border-radius:50%;border:none;font-size:21px;cursor:pointer;background:linear-gradient(145deg,#1fb6ff,#0b5fd7);color:#fff;flex:none}
-#micBtn{background:linear-gradient(145deg,#2bff9d,#0a9d63)}
+#micBtn{background:linear-gradient(145deg,#2bff9d,#0a9d63);width:66px;height:66px;font-size:30px;box-shadow:0 0 18px rgba(43,255,157,.55)}
+#micBtn.listening{background:linear-gradient(145deg,#00e676,#00b248);animation:micpulse .8s ease-in-out infinite}
+@keyframes micpulse{0%,100%{transform:scale(1);box-shadow:0 0 14px rgba(0,230,118,.6)}50%{transform:scale(1.12);box-shadow:0 0 30px rgba(0,230,118,.95)}}
+#bar{align-items:center}
 #installBtn{position:fixed;top:10px;right:10px;z-index:50;background:linear-gradient(145deg,#ffb02e,#ff7a1a);color:#fff;border:none;padding:7px 12px;border-radius:18px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 #apps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 12px;max-width:640px;margin:0 auto;width:100%}
 .app{background:rgba(255,255,255,.08);border:1px solid rgba(120,200,255,.35);color:#eaf6ff;border-radius:14px;padding:10px 2px;font-size:12px;cursor:pointer}
@@ -50,15 +53,6 @@ button.act{width:50px;height:50px;border-radius:50%;border:none;font-size:21px;c
 .hubgrid button b{display:block;font-size:20px;margin-bottom:3px}
 .hubcat{font-size:14px;color:#8ef1ff;margin:14px 0 7px;letter-spacing:.3px}
 small.foot{text-align:center;color:#6f93b5;font-size:11px;padding-bottom:8px}
-.creator{max-width:640px;margin:0 auto;width:100%;padding:8px 12px}
-.creator h2{font-size:18px;margin:8px 0}
-.creator p{font-size:13px;color:#bfe3ff;line-height:1.55;margin-bottom:8px}
-.creator .box{background:rgba(255,180,46,.08);border:1px solid rgba(255,180,46,.45);border-radius:16px;padding:12px;margin-bottom:10px}
-.creator h3{font-size:15px;color:#ffd28a;margin-bottom:8px}
-.creator input,.creator textarea,.creator select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(120,200,255,.4);background:rgba(0,0,0,.25);color:#fff;margin-bottom:8px;font-size:15px}
-.creator button{background:#0b5fd7;color:#fff;border:none;padding:9px 13px;border-radius:18px;cursor:pointer;margin:0 6px 6px 0}
-.creator li{margin:7px 0 7px 18px;font-size:14px;line-height:1.45}
-.creator pre{white-space:pre-wrap;font-size:14px;line-height:1.55;background:rgba(0,0,0,.25);border-radius:12px;padding:10px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -86,40 +80,6 @@ small.foot{text-align:center;color:#6f93b5;font-size:11px;padding-bottom:8px}
 <button class="app" onclick="ask('gk sawal poochho')"><b>🧠</b>GK Sawal</button>
 </div>
 
-<div class="creator" id="creatorDash">
-<h2>🎬 Creator Dashboard — Sab Channel Ek Jagah, Free</h2>
-<p>Yahan apne sab YouTube channel ki list rakho, trend research karo, aur viral Short/Long video ka pura plan banao. Koi credit nahi, koi paisa nahi, sab free.</p>
-<div class="box"><h3>📺 Mere Channels (phone mein save)</h3>
-<input id="chName" placeholder="Channel ka naam, jaise Mera Channel">
-<input id="chTopic" placeholder="Channel ka topic, jaise trend Shorts">
-<input id="chLink" placeholder="Channel link (chaaho to)">
-<button onclick="addChannel()">Channel Add Karo</button>
-<button onclick="window.open('https://studio.youtube.com','_blank')">▶️ YouTube Studio</button>
-<button onclick="window.open('https://studio.youtube.com','_blank')">📊 Analytics (Studio mein)</button>
-<ul id="channelList"></ul></div>
-
-<div class="box"><h3>🔥 Trend Research — Kya Viral Hai?</h3>
-<input id="trendTopic" placeholder="Topic likho ya bolo, jaise trending topic">
-<button onclick="trendSearch('youtube')">▶️ YouTube Trending</button>
-<button onclick="trendSearch('googletrends')">📈 Google Trends</button>
-<button onclick="trendSearch('x')">𝕏 X Trend</button>
-<button onclick="trendSearch('instagram')">📸 Instagram</button>
-<button onclick="trendSearch('news')">📰 News Search</button>
-<button onclick="voiceTopic()">🎤 Bolkar Topic</button></div>
-
-<div class="box"><h3>🚀 Viral Video Planner (Short + Long)</h3>
-<input id="planTopic" placeholder="Video ka topic, jaise aaj ka viral topic">
-<select id="planType"><option value="both">Short + Long dono ka plan</option><option value="short">Sirf Short</option><option value="long">Sirf Long Video</option></select>
-<button onclick="makePlan()">Plan Banao</button>
-<button onclick="copyPlan()">📋 Plan Copy Karo</button>
-<pre id="planOut">Topic likho, Plan Banao dabao. Title, hook, script, thumbnail text aur hashtags yahi ban jayenge — bina API, bilkul free.</pre></div>
-
-<div class="box"><h3>🗓️ Roz Ka Plan (save ho jata hai)</h3>
-<ul id="dayPlanList"></ul>
-<input id="dayPlanText" placeholder="Apna plan add karo, jaise Raat 9 baje video">
-<button onclick="addDayPlan()">Plan Add Karo</button>
-<button onclick="resetDayPlan()">Default Plan Lagao</button></div>
-</div>
 
 <div class="hub">
 <h2>🤖 AI HUB — Duniya Ke Bade AI, Ek Jagah, Free</h2>
@@ -252,23 +212,6 @@ function saveGemKey(){const k=document.getElementById('gemKey').value.trim();if(
 async function askGemini(){const key=localStorage.getItem('vickyGeminiKey');const q=document.getElementById('aiAsk').value.trim();const out=document.getElementById('aiOut');if(!q){out.textContent='Pehle sawal likho.';return;}if(!key){out.textContent='Key nahi hai. Upar Gemini button se free website use karo, ya free key daalo.';return;}out.textContent='Gemini soch raha hai...';try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Hindi/Hinglish mein simple jawab do: '+q}]}]})});const d=await r.json();const t=d.candidates&&d.candidates[0]&&d.candidates[0].content.parts.map(x=>x.text).join('')||'Jawab nahi aaya, key ya free limit check karo.';out.textContent=t;add(t,'vicky');speak(t);}catch(e){out.textContent='Gemini se baat nahi ho payi. Net ya key check karo.';}}
 function makePrompt(kind){const q=document.getElementById('aiAsk').value.trim()||'ek khush ladka pahad par khada hai, suraj nikal raha hai';const p=kind==='photo'?('Photo prompt: '+q+', bright colours, 3D cartoon style, saaf chehra, vertical 9:16, high quality, no text, no watermark. Isko Leonardo ya Ideogram mein paste karo.'):('Video prompt: '+q+', character insaan jaise bole, lips band bhi hon, natural reaction, camera stable, vertical 9:16, 10 second, bright light, no text, no watermark. Isko Runway ya Kling mein paste karo.');document.getElementById('aiOut').textContent=p;add(p,'vicky');speak('Prompt bana diya dost');}
 
-// ===== Creator Dashboard =====
-function loadChannels(){const a=JSON.parse(localStorage.getItem('vickyChannels')||'[]');const ul=document.getElementById('channelList');if(!ul)return;ul.innerHTML=a.length?'':'<li>Abhi koi channel add nahi hai. Upar naam aur topic likhkar add karo.</li>';a.forEach((c,i)=>{const li=document.createElement('li');li.innerHTML='<b></b> — <span></span> ';li.querySelector('b').textContent=c.name;li.querySelector('span').textContent=c.topic||'';if(c.link){const b=document.createElement('button');b.textContent='Channel Kholo';b.onclick=()=>window.open(c.link,'_blank');li.appendChild(b);}const s=document.createElement('button');s.textContent='Studio';s.onclick=()=>window.open('https://studio.youtube.com','_blank');li.appendChild(s);const d=document.createElement('button');d.textContent='✕';d.onclick=()=>{a.splice(i,1);localStorage.setItem('vickyChannels',JSON.stringify(a));loadChannels();};li.appendChild(d);ul.appendChild(li);});}
-function addChannel(){const name=document.getElementById('chName').value.trim();if(!name){add('Channel ka naam likho.','vicky');return;}const a=JSON.parse(localStorage.getItem('vickyChannels')||'[]');a.push({name:name,topic:document.getElementById('chTopic').value.trim(),link:document.getElementById('chLink').value.trim()});localStorage.setItem('vickyChannels',JSON.stringify(a));document.getElementById('chName').value='';document.getElementById('chTopic').value='';document.getElementById('chLink').value='';loadChannels();add(name+' channel list mein add ho gaya. Upload aap apne account se karo.','vicky');speak('Channel add ho gaya');}
-function trendSearch(where){const t=document.getElementById('trendTopic').value.trim()||'trending';const q=encodeURIComponent(t);const urls={youtube:'https://www.youtube.com/results?search_query='+q+'&sp=CAISBAgCEAE%253D',googletrends:'https://trends.google.com/trends/explore?geo=IN&q='+q,x:'https://x.com/search?q='+q,instagram:'https://www.instagram.com/explore/search/keyword/?q='+q,news:'https://www.google.com/search?tbm=nws&q='+q};window.open(urls[where],'_blank');add(t+' ka trend khol diya. Jo sabse naya aur garam dikhe, wahi topic planner mein daalo.','vicky');}
-function voiceTopic(){const SR2=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR2){add('Is browser mein voice nahi chalta, topic type karo.','vicky');return;}const rec=new SR2();rec.lang='hi-IN';rec.onresult=e=>{const t=e.results[0][0].transcript;document.getElementById('trendTopic').value=t;document.getElementById('planTopic').value=t;add('Topic mil gaya: '+t,'vicky');};rec.start();status.textContent='Topic bolo...';}
-let lastPlan='';
-function makePlan(){const t=document.getElementById('planTopic').value.trim();if(!t){document.getElementById('planOut').textContent='Pehle topic likho.';return;}const type=document.getElementById('planType').value;const tags='#'+t.replace(/[^a-zA-Z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,3).join(' #')+' #viral #trending #shorts #creator';let p='🎬 TOPIC: '+t+'\n';
-if(type!=='long')p+='\n▶️ SHORT PLAN (30-45 second)\nTitle: '+t+' 😱 Sach Kya Hai?\nHook (pehle 2 second): Ruko! '+t+' — ye baat abhi saamne aayi hai!\nScript: 1) Hook bolo. 2) Kya hua, 2 line mein sach batao. 3) Dono taraf ki baat rakho. 4) Aakhir mein sawaal: Aap kiske saath ho? Comment karo!\nThumbnail text: '+t.split(' ').slice(0,4).join(' ').toUpperCase()+'!\nHashtags: '+tags+'\n';
-if(type!=='short')p+='\n🎥 LONG VIDEO PLAN (5-8 minute)\nTitle: '+t+' — Puri Kahani, Sach Aur Saboot Ke Saath\nHook: Aaj ki sabse badi khabar — '+t+'. Pura sach is video mein.\nScript outline: 1) Hook + aaj kya milega. 2) Background — pehle kya hua tha. 3) Aaj ki nayi baat, verified khabar ke saath. 4) Log kya bol rahe hain. 5) Aage kya ho sakta hai. 6) Comment sawaal + Subscribe bolo.\nThumbnail text: PURA SACH!\nHashtags: '+tags.replace(' #shorts','')+'\n';
-p+='\n⚠️ Yaad rakho: dusre ka clip copy mat karo, apni original video banao. Khabar pakki na ho to "daava hai" bolo. Upload apne account se karo.';
-lastPlan=p;document.getElementById('planOut').textContent=p;add('Plan ban gaya dost. Copy button se copy kar lo.','vicky');speak('Video plan ban gaya');}
-function copyPlan(){if(!lastPlan){add('Pehle plan banao.','vicky');return;}if(navigator.clipboard)navigator.clipboard.writeText(lastPlan).then(()=>add('Plan copy ho gaya.','vicky'));else add('Copy nahi ho paya, plan ko dabakar copy karo.','vicky');}
-const defaultDayPlan=['🌅 Subah 7 baje — Trend Short (sabse garam topic)','🕘 Subah 9 baje — Short','🕚 11 baje — Short','🕐 Dopahar 1 baje — Short','🕒 3 baje — Short','🕔 Shaam 5 baje — Short','🌆 Shaam 7 baje — Long video ya Short','🌙 Raat 9 baje — Aakhri Short, phir band','📸 Roz subah — Instagram reel'];
-function loadDayPlan(){let a=JSON.parse(localStorage.getItem('vickyDayPlan')||'null');if(!a){a=defaultDayPlan.slice();localStorage.setItem('vickyDayPlan',JSON.stringify(a));}const ul=document.getElementById('dayPlanList');if(!ul)return;ul.innerHTML='';a.forEach((t,i)=>{const li=document.createElement('li');li.textContent=t+' ';const b=document.createElement('button');b.textContent='✕';b.onclick=()=>{a.splice(i,1);localStorage.setItem('vickyDayPlan',JSON.stringify(a));loadDayPlan();};li.appendChild(b);ul.appendChild(li);});}
-function addDayPlan(){const v=document.getElementById('dayPlanText').value.trim();if(!v)return;const a=JSON.parse(localStorage.getItem('vickyDayPlan')||'[]');a.push(v);localStorage.setItem('vickyDayPlan',JSON.stringify(a));document.getElementById('dayPlanText').value='';loadDayPlan();add('Roz ke plan mein add ho gaya.','vicky');}
-function resetDayPlan(){localStorage.setItem('vickyDayPlan',JSON.stringify(defaultDayPlan.slice()));loadDayPlan();add('Default roz ka plan lag gaya.','vicky');}
-loadChannels();loadDayPlan();
 
 const gk=[['Bharat ki rajdhani kya hai? Jawab: New Delhi','Bharat ka rashtriya pashu kaun sa hai? Jawab: Bengal Tiger','Rajasthan ki rajdhani kya hai? Jawab: Jaipur','Pani ka chemical formula kya hai? Jawab: H2O','Bharat ke pehle rashtrapati kaun the? Jawab: Dr Rajendra Prasad']][0];
 
@@ -317,7 +260,6 @@ function brain(raw){
  if(has('photo banao','photo banwana','image banao')){togglePanel('aiPanel');return 'Photo ke liye upar prompt likho, phir Photo Prompt Banao dabao. Leonardo/Ideogram free website bhi upar hai.';}
  if(has('video banao','video banwana')){togglePanel('aiPanel');return 'Video ke liye upar prompt likho, phir Video Prompt Banao dabao. Runway/Kling free website bhi upar hai.';}
  if(has('ai hub','sab ai','ai tools'))return 'AI Hub upar hai dost. Chat, photo, video, gaana, code, padhai aur search ke sab bade AI free website button se khulenge. Duniya ke sab AI API se free nahi hote, free limit website ki hogi.';
- if(has('creator dashboard','channel list','mere channel','trend research','viral plan','video plan')){document.getElementById('creatorDash').scrollIntoView({behavior:'smooth'});return 'Creator Dashboard khol diya dost. Channel add karo, trend dekho, plan banao — sab free. Upload main aap karegi jaise ab kar rahi hai.';}
  if(has('kya kar sakte','kya kya','help','madad'))return 'Main ye sab kar sakta hu: YouTube Instagram WhatsApp Telegram Google Maps Blinkit kholna, call ka dialer, WhatsApp message, timer/alarm, notes, to-do list, camera/torch, mausam, khabar, gaana, battery, GK sawal, time, hisaab, joke, motivation, padhai aur video tips. Bolo: youtube kholo.';
  return 'Ye baat main abhi samajh nahi paya dost. Main time, hisaab, joke, motivation, padhai tips aur video tips me madad kar sakta hu. Aise poochh ke dekho: "ek joke sunao" ya "25 guna 4".';
 }
@@ -325,14 +267,47 @@ function ask(t){if(!t||!t.trim())return;add(t,'me');const r=brain(t);setTimeout(
 document.getElementById('sendBtn').onclick=()=>{ask(inp.value);inp.value='';};
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'){ask(inp.value);inp.value='';}});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-document.getElementById('micBtn').onclick=()=>{
- if(!SR){status.textContent='Is browser me voice nahi chalta, type karo';add('Is browser me bolkar baat nahi ho sakti, Chrome me kholo ya type karo.','vicky');return;}
- const rec=new SR();rec.lang='hi-IN';rec.interimResults=false;
- rec.onstart=()=>{orb.classList.add('listening');status.textContent='Sun raha hu... bolo';};
- rec.onresult=e=>{ask(e.results[0][0].transcript);};
- rec.onerror=()=>{status.textContent='Awaaz saaf nahi aayi, phir try karo';};
- rec.onend=()=>{orb.classList.remove('listening');};
- rec.start();
+const micBtn=document.getElementById('micBtn');
+let listening=false;
+function micOff(){listening=false;micBtn.classList.remove('listening');orb.classList.remove('listening');micBtn.textContent='🎤';}
+micBtn.onclick=async()=>{
+ if(listening)return;
+ if(!SR){status.textContent='Voice Chrome mein chalega, type karo';add('Dost, bolkar baat sirf Chrome browser mein chalti hai. Isi link ko Chrome mein kholo, ya neeche type karo.','vicky');return;}
+ status.textContent='Mic ki permission maang raha hu... Allow dabao';
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  stream.getTracks().forEach(t=>t.stop());
+ }catch(e){
+  status.textContent='Mic band hai — Allow dabao';
+  add('Mic ki permission nahi mili dost. Mic button phir dabao aur upar aane par "Allow" dabao. Agar Allow nahi dikh raha to Chrome ke upar taale (🔒) wale nishan par dabao, Permissions mein jaakar Microphone ko Allow karo, phir mic dabao.','vicky');
+  speak('Mic ki permission nahi mili. Allow dabao dost');
+  return;
+ }
+ const rec=new SR();rec.lang='hi-IN';rec.interimResults=true;rec.maxAlternatives=1;
+ rec.onstart=()=>{listening=true;micBtn.classList.add('listening');orb.classList.add('listening');micBtn.textContent='🟢';status.textContent='🎤 Sun raha hu, bolo...';};
+ rec.onresult=e=>{
+  let final='',interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)final+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript;}
+  if(interim)status.textContent='🎤 Sun raha hu: '+interim;
+  if(final.trim()){status.textContent='Samajh gaya, jawab de raha hu...';ask(final.trim());}
+ };
+ rec.onerror=e=>{
+  micOff();
+  if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+   status.textContent='Mic band hai — Allow dabao';
+   add('Mic band hai dost. Chrome ke upar taale (🔒) wale nishan par dabao, Permissions mein Microphone ko Allow karo, phir bada hara mic dabao.','vicky');
+  }else if(e.error==='no-speech'){
+   status.textContent='Awaaz nahi aayi, mic dabakar phir bolo';
+   add('Awaaz saaf nahi aayi dost. Mic dabao aur phone ke paas bolkar dekho.','vicky');
+  }else if(e.error==='network'){
+   status.textContent='Net slow hai, phir try karo';
+   add('Net ki dikkat se awaaz nahi samajh paya dost. Net theek karke mic phir dabao.','vicky');
+  }else if(e.error!=='aborted'){
+   status.textContent='Awaaz saaf nahi aayi, phir try karo';
+  }
+ };
+ rec.onend=()=>{micOff();if(status.textContent.startsWith('🎤'))status.textContent='Mic dabao ya type karo';};
+ try{rec.start();}catch(e){micOff();status.textContent='Mic phir dabao dost';}
 };
 let deferred=null;
 const installBtn=document.getElementById('installBtn');
