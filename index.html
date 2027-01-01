@@ -54,6 +54,17 @@ button.act{width:50px;height:50px;border-radius:50%;border:none;font-size:21px;c
 .hubgrid button b{display:block;font-size:20px;margin-bottom:3px}
 .hubcat{font-size:14px;color:#8ef1ff;margin:14px 0 7px;letter-spacing:.3px}
 small.foot{text-align:center;color:#6f93b5;font-size:11px;padding-bottom:8px}
+#editorWrap{max-width:640px;margin:0 auto;width:100%;padding:0 12px}
+.panelbox select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(120,200,255,.4);background:#0a1a3a;color:#fff;margin-bottom:8px;font-size:15px}
+.panelbox label{font-size:13px;color:#9fc7e8;display:block;margin:8px 0 3px}
+.panelbox input[type=range]{padding:0}
+.panelbox input[type=file]{font-size:14px}
+#photoCanvas,#videoPreview{width:100%;border-radius:12px;display:none;background:#000;margin:8px 0}
+.panelbox .row{display:flex;gap:8px}.panelbox .row>*{flex:1}
+.panelbox .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:#eaf6ff}
+.panelbox .chk input{width:auto;margin:0}
+.editStatus{font-size:13px;color:#9fc7e8;line-height:1.5;margin-top:8px;white-space:pre-wrap}
+.panelbox button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -79,6 +90,51 @@ small.foot{text-align:center;color:#6f93b5;font-size:11px;padding-bottom:8px}
 <button class="app" onclick="ask('mausam kaisa hai')"><b>🌦️</b>Mausam</button>
 <button class="app" onclick="ask('aaj ki khabar')"><b>📰</b>Khabar</button>
 <button class="app" onclick="ask('gk sawal poochho')"><b>🧠</b>GK Sawal</button>
+<button class="app" onclick="openEditor('photoPanel')"><b>🖼️</b>Photo Edit</button>
+<button class="app" onclick="openEditor('videoPanel')"><b>🎬</b>Video Edit</button>
+</div>
+
+<div id="editorWrap">
+<div class="panelbox" id="photoPanel"><h3>🖼️ Photo Edit — yahi, free</h3>
+<label>Photo chuno (gallery se)</label>
+<input type="file" id="photoFile" accept="image/*">
+<label>Ya camera se photo khicho</label>
+<input type="file" id="photoCam" accept="image/*" capture="environment">
+<canvas id="photoCanvas"></canvas>
+<label>Size / Crop</label>
+<select id="photoCrop"><option value="original">Asli size</option><option value="square">Square (1:1) — post ke liye</option><option value="reel">Reel size (9:16) — reel/short ke liye</option></select>
+<label>Brightness (roshni) <span id="brightVal">100</span>%</label>
+<input type="range" id="photoBright" min="40" max="200" value="100">
+<label>Contrast <span id="contrastVal">100</span>%</label>
+<input type="range" id="photoContrast" min="40" max="200" value="100">
+<label>Rang (saturate) <span id="satVal">100</span>%</label>
+<input type="range" id="photoSat" min="0" max="250" value="100">
+<label>Photo par text likho</label>
+<input id="photoText" placeholder="Jaise: Mera Sapna">
+<div class="row"><div><label>Text ka rang</label><input type="color" id="photoTextColor" value="#ffffff"></div>
+<div><label>Text bada/chhota</label><input type="range" id="photoTextSize" min="20" max="120" value="56"></div></div>
+<button onclick="downloadPhoto()">⬇️ Photo Download Karo</button>
+<button onclick="resetPhoto()">Reset</button>
+<div class="editStatus" id="photoStatus">Photo chuno, phir slider ghumao — photo yahi badlegi, kahin upload nahi hogi.</div>
+</div>
+
+<div class="panelbox" id="videoPanel"><h3>🎬 Video Edit — yahi, free</h3>
+<label>Video chuno</label>
+<input type="file" id="videoFile" accept="video/*">
+<video id="videoPreview" controls playsinline></video>
+<div class="row"><div><label>Kahan se shuru (second)</label><input id="vidStart" inputmode="decimal" placeholder="0"></div>
+<div><label>Kahan tak (second)</label><input id="vidEnd" inputmode="decimal" placeholder="poora video"></div></div>
+<label>Speed</label>
+<select id="vidSpeed"><option value="0.5">Slow (0.5x)</option><option value="1" selected>Normal (1x)</option><option value="1.5">Tez (1.5x)</option><option value="2">Bahut tez (2x)</option></select>
+<label>Filter</label>
+<select id="vidFilter"><option value="none">Koi filter nahi</option><option value="bright">Roshni zyada</option><option value="vivid">Rang tez</option><option value="bw">Black &amp; White</option><option value="warm">Garam rang</option></select>
+<label>Video par text</label>
+<input id="vidText" placeholder="Jaise: Day 1">
+<label class="chk"><input type="checkbox" id="vidMute"> Awaaz band (mute) karo</label>
+<button onclick="previewVideoEdit()">▶️ Edit Dekho</button>
+<button id="vidDownloadBtn" onclick="downloadVideo()">⬇️ Video Download Karo</button>
+<div class="editStatus" id="videoStatus">Video chuno, trim/speed/filter lagao. Download par video yahi browser mein banta hai, kahin upload nahi hota. Bada video banne mein utna hi time lagega jitna video lamba hai.</div>
+</div>
 </div>
 
 
@@ -191,7 +247,8 @@ const moti=['Dost, haar mat maano. Roz thoda thoda aage badho, ek din manzil khu
 
 const appLinks={youtube:'https://www.youtube.com',instagram:'https://www.instagram.com',whatsapp:'https://wa.me/',telegram:'https://t.me/',google:'https://www.google.com',maps:'https://maps.google.com',blinkit:'https://blinkit.com'};
 function openApp(k){window.open(appLinks[k],'_blank');add(k+' khol diya dost.','vicky');speak(k+' khol diya');}
-function togglePanel(id){document.querySelectorAll('.panelbox').forEach(x=>{if(x.id!==id)x.style.display='none'});const e=document.getElementById(id);e.style.display=e.style.display==='block'?'none':'block';}
+function togglePanel(id){document.querySelectorAll('.panelbox').forEach(x=>{if(x.id!==id)x.style.display='none'});const e=document.getElementById(id);e.style.display=e.style.display==='block'?'none':'block';if(e.style.display==='block')setTimeout(()=>e.scrollIntoView({behavior:'smooth',block:'start'}),60);}
+function openEditor(id){document.querySelectorAll('.panelbox').forEach(x=>x.style.display='none');const e=document.getElementById(id);e.style.display='block';setTimeout(()=>e.scrollIntoView({behavior:'smooth',block:'start'}),60);}
 function cleanNum(v){return (v||'').replace(/[^0-9+]/g,'');}
 function doCall(){const n=cleanNum(document.getElementById('callNum').value);if(n.length<10){add('Sahi number likho dost.','vicky');return;}location.href='tel:'+n;add('Dialer khol diya, call tum khud lagao.','vicky');}
 function doWa(){let n=cleanNum(document.getElementById('callNum').value).replace('+','');if(n.length===10)n='91'+n;const m=encodeURIComponent(document.getElementById('waMsg').value||'Namaste');if(n.length<12){add('Sahi number likho dost.','vicky');return;}window.open('https://wa.me/'+n+'?text='+m,'_blank');}
@@ -217,7 +274,7 @@ function makePrompt(kind){const q=document.getElementById('aiAsk').value.trim()|
 const gk=[['Bharat ki rajdhani kya hai? Jawab: New Delhi','Bharat ka rashtriya pashu kaun sa hai? Jawab: Bengal Tiger','Rajasthan ki rajdhani kya hai? Jawab: Jaipur','Pani ka chemical formula kya hai? Jawab: H2O','Bharat ke pehle rashtrapati kaun the? Jawab: Dr Rajendra Prasad']][0];
 
 // Hindi (Devanagari) + Hinglish dono samajhne ke liye shabdon ko ek roop mein badlo
-const hindiMap={'हेलो':'hello','हैलो':'hello','नमस्ते':'namaste','नमस्कार':'namaste','दोस्त':'dost','तुम':'tum','तुम्हारा':'tumhara','तुम्हें':'tumhe','मेरे':'mere','मेरा':'mera','मुझे':'mujhe','लिए':'liye','क्या':'kya','कर':'kar','करो':'karo','सकते':'sakte','सकता':'sakta','हो':'ho','है':'hai','कैसे':'kaise','कैसा':'kaisa','हाल':'haal','नाम':'naam','कौन':'kaun','समय':'samay','बजे':'baje','तारीख':'tarikh','आज':'aaj','कल':'kal','दिन':'din','जोक':'joke','चुटकुला':'joke','हंसाओ':'hasao','हँसाओ':'hasao','सुनाओ':'sunao','प्रेरणा':'motivation','हौसला':'hausla','उदास':'udaas','परेशान':'pareshan','थक':'thak','हार':'haar','पढ़ाई':'padhai','पढाई':'padhai','परीक्षा':'pariksha','वीडियो':'video','फोटो':'photo','तस्वीर':'photo','गाना':'gaana','गीत':'gaana','मौसम':'mausam','बारिश':'baarish','खबर':'khabar','समाचार':'khabar','हिसाब':'hisaab','गुणा':'guna','जमा':'jama','जोड़':'jama','घटा':'ghata','भाग':'bhag','खोलो':'kholo','खोल':'khol','चलाओ':'chalao','बनाओ':'banao','बनाना':'banana','बनाऊं':'banao','बनाऊँ':'banao','टिप्स':'tips','कैसे':'kaise','मदद':'madad','शुक्रिया':'shukriya','धन्यवाद':'dhanyavaad','पैसा':'paisa','पैसे':'paise','कमाई':'kamai','सपना':'sapna','अलविदा':'alvida','शुभ':'shubh','रात्रि':'raatri','यूट्यूब':'youtube','इंस्टाग्राम':'instagram','इन्स्टाग्राम':'instagram','व्हाट्सएप':'whatsapp','टेलीग्राम':'telegram','गूगल':'google','मैप':'maps','ब्लिंकिट':'blinkit','कॉल':'call','फोन':'phone','टाइमर':'timer','अलार्म':'alarm','नोट':'note','कैमरा':'camera','टॉर्च':'torch','बैटरी':'battery','खोजो':'search karo','ढूंढो':'search karo','ढूँढो':'search karo','चैनल':'channel','रील':'reel','शॉर्ट्स':'shorts','कितने':'kitne','कितना':'kitna','बताओ':'batao','बता':'bata','चाहिए':'chahiye','अभी':'abhi','मिनट':'minute','याद':'yaad','दिलाओ':'dilao','लिख':'likh','लो':'lo','काम':'kaam','सवाल':'sawal','पूछो':'poochho','पूछ':'poochh','जेमिनी':'gemini','चैटजीपीटी':'chatgpt','शून्य':'0','एक':'1','दो':'2','तीन':'3','चार':'4','पांच':'5','पाँच':'5','छह':'6','सात':'7','आठ':'8','नौ':'9','दस':'10','बीस':'20','पच्चीस':'25','पचास':'50','सौ':'100','हजार':'1000'};
+const hindiMap={'हेलो':'hello','हैलो':'hello','नमस्ते':'namaste','नमस्कार':'namaste','दोस्त':'dost','तुम':'tum','तुम्हारा':'tumhara','तुम्हें':'tumhe','मेरे':'mere','मेरा':'mera','मुझे':'mujhe','लिए':'liye','क्या':'kya','कर':'kar','करो':'karo','सकते':'sakte','सकता':'sakta','हो':'ho','है':'hai','कैसे':'kaise','कैसा':'kaisa','हाल':'haal','नाम':'naam','कौन':'kaun','समय':'samay','बजे':'baje','तारीख':'tarikh','आज':'aaj','कल':'kal','दिन':'din','जोक':'joke','चुटकुला':'joke','हंसाओ':'hasao','हँसाओ':'hasao','सुनाओ':'sunao','प्रेरणा':'motivation','हौसला':'hausla','उदास':'udaas','परेशान':'pareshan','थक':'thak','हार':'haar','पढ़ाई':'padhai','पढाई':'padhai','परीक्षा':'pariksha','वीडियो':'video','फोटो':'photo','तस्वीर':'photo','गाना':'gaana','गीत':'gaana','मौसम':'mausam','बारिश':'baarish','खबर':'khabar','समाचार':'khabar','हिसाब':'hisaab','गुणा':'guna','जमा':'jama','जोड़':'jama','घटा':'ghata','भाग':'bhag','खोलो':'kholo','खोल':'khol','चलाओ':'chalao','बनाओ':'banao','बनाना':'banana','बनाऊं':'banao','बनाऊँ':'banao','टिप्स':'tips','कैसे':'kaise','मदद':'madad','शुक्रिया':'shukriya','धन्यवाद':'dhanyavaad','पैसा':'paisa','पैसे':'paise','कमाई':'kamai','सपना':'sapna','अलविदा':'alvida','शुभ':'shubh','रात्रि':'raatri','यूट्यूब':'youtube','इंस्टाग्राम':'instagram','इन्स्टाग्राम':'instagram','व्हाट्सएप':'whatsapp','टेलीग्राम':'telegram','गूगल':'google','मैप':'maps','ब्लिंकिट':'blinkit','कॉल':'call','फोन':'phone','टाइमर':'timer','अलार्म':'alarm','नोट':'note','कैमरा':'camera','टॉर्च':'torch','बैटरी':'battery','खोजो':'search karo','ढूंढो':'search karo','ढूँढो':'search karo','चैनल':'channel','रील':'reel','शॉर्ट्स':'shorts','कितने':'kitne','कितना':'kitna','बताओ':'batao','बता':'bata','चाहिए':'chahiye','अभी':'abhi','मिनट':'minute','याद':'yaad','दिलाओ':'dilao','लिख':'likh','लो':'lo','काम':'kaam','सवाल':'sawal','पूछो':'poochho','पूछ':'poochh','जेमिनी':'gemini','चैटजीपीटी':'chatgpt','शून्य':'0','एक':'1','दो':'2','तीन':'3','चार':'4','पांच':'5','पाँच':'5','छह':'6','सात':'7','आठ':'8','नौ':'9','दस':'10','बीस':'20','पच्चीस':'25','पचास':'50','सौ':'100','हजार':'1000','खोलना':'kholna','नहीं':'nahi','मत':'mat','खुद':'khud','सर्च':'search','करके':'karke','सब':'sab','जगह':'jagah','तब':'tab','रहेगा':'rahega','कैसा':'kaisa','शहर':'sheher','गांव':'gaon','गाँव':'gaon','में':'mein','पर':'par','की':'ki','का':'ka','के':'ke','बारे':'baare','कौन':'kaun','कहाँ':'kahan','कहां':'kahan','कब':'kab','क्यों':'kyon','एडिट':'edit','काटो':'kaato','डाउनलोड':'download','धीरे':'slow','तेज':'tez'};
 const hindiDigits={'०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'};
 function normalize(raw){
  let t=' '+String(raw||'').toLowerCase().trim()+' ';
@@ -234,15 +291,78 @@ const fallbacks=[
  'Ye baat mere liye nayi hai dost. ChatGPT ya Gemini button upar hai, wahan poochh lo. Ya bolo: tum kya kar sakte ho, main apne saare kaam bata dunga.'
 ];
 
+
+let pendingCity=false;
+const weatherCodes={0:'saaf aasmaan, dhoop rahegi',1:'halke baadal, zyada tar saaf',2:'baadal chhaye rahenge',3:'ghane baadal rahenge',45:'dhundh rahegi',48:'dhundh rahegi',51:'halki boonda-baandi ho sakti hai',53:'halki boonda-baandi ho sakti hai',55:'boonda-baandi ho sakti hai',61:'halki baarish ho sakti hai',63:'baarish ho sakti hai',65:'tez baarish ho sakti hai',71:'barf pad sakti hai',73:'barf pad sakti hai',75:'tez barf pad sakti hai',80:'baarish ki bauchhar ho sakti hai',81:'baarish ki bauchhar ho sakti hai',82:'tez baarish ki bauchhar ho sakti hai',95:'garaj ke saath baarish ho sakti hai',96:'ole ke saath baarish ho sakti hai',99:'ole ke saath tez baarish ho sakti hai'};
+async function weatherFor(lat,lon,place,dayOffset){
+ const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=4';
+ const r=await fetch(url); if(!r.ok)throw new Error('weather'); const d=await r.json(); const i=Math.min(dayOffset,3);
+ const dayName=dayOffset===0?'Aaj':dayOffset===1?'Kal':dayOffset===2?'Parso':(i+' din baad');
+ const code=d.daily.weather_code[i], tmax=Math.round(d.daily.temperature_2m_max[i]), tmin=Math.round(d.daily.temperature_2m_min[i]);
+ const rain=d.daily.precipitation_probability_max?d.daily.precipitation_probability_max[i]:null;
+ const wind=d.daily.wind_speed_10m_max?Math.round(d.daily.wind_speed_10m_max[i]):null;
+ return dayName+' '+(place?place+' mein ':'')+(weatherCodes[code]||'mausam badal sakta hai')+'. Zyada se zyada taapmaan '+tmax+' degree, kam se kam '+tmin+' degree rahega'+(rain!=null?'. Baarish ka chance '+rain+'% hai':'')+(wind!=null?', hawa lagbhag '+wind+' km/h chalegi':'')+'.';
+}
+async function weatherAnswer(q,raw){
+ const dayOffset=q.includes('parso')||q.includes('परसो')?2:(q.includes(' kal ')||q.includes('kal ka')||q.includes('kal mausam')||q.includes('rahega')?1:0);
+ // sheher ka naam nikaalo: "jaipur mein mausam", "mausam jaipur", "jaipur ka mausam"
+ let city='';
+ let m=raw.match(/([a-zA-Z\u0900-\u097F]+)\s+(?:mein|me|ka|ki)\s+mausam/)||raw.match(/mausam\s+(?:in\s+)?([a-zA-Z\u0900-\u097F]+)/);
+ const stop=['aaj','kal','parso','kaisa','kya','hai','rahega','batao','tum','hi','kholna','nahi','search','karke'];
+ if(m&&!stop.includes(m[1]))city=m[1];
+ if(city){
+   try{
+     const gr=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1&language=hi&format=json');
+     const gd=await gr.json();
+     if(gd.results&&gd.results[0]){const g=gd.results[0];return await weatherFor(g.latitude,g.longitude,g.name,dayOffset);}
+     return city+' sheher nahi mila dost. Sheher ka sahi naam bolo, jaise Jaipur.';
+   }catch(e){return 'Mausam check nahi ho paya dost, net check karke phir bolo.';}
+ }
+ try{
+   const pos=await new Promise((res,rej)=>{if(!navigator.geolocation)rej(new Error('no'));else navigator.geolocation.getCurrentPosition(res,rej,{timeout:8000});});
+   return await weatherFor(pos.coords.latitude,pos.coords.longitude,'tumhare yahan',dayOffset);
+ }catch(e){
+   pendingCity=true;
+   return 'Location ki permission nahi mili dost, isliye mausam yahi nahi bata paya. Apne sheher ka naam bolo, jaise Jaipur, main wahi ka mausam yahi bata dunga. Website nahi kholunga.';
+ }
+}
+async function wikiAnswer(raw){
+ let term=raw.replace(/kya hai|kya hota hai|kaun hai|kaun tha|kahan hai|kab hua|kyon|ke baare mein batao|ke baare mein|batao|samjhao|search karke|search karo|tum hi|khud|kholna nahi|mat kholo|\?/gi,'').trim();
+ if(term.length<2)return null;
+ try{
+   const sr=await fetch('https://hi.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(term)+'&srlimit=1&format=json&origin=*');
+   const sd=await sr.json();
+   const hit=sd.query&&sd.query.search&&sd.query.search[0];
+   if(!hit)return null;
+   const pr=await fetch('https://hi.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(hit.title));
+   if(!pr.ok)return null; const pd=await pr.json();
+   if(pd.extract){let t=pd.extract.split('. ').slice(0,3).join('. '); if(!t.endsWith('.'))t+='.'; return t;}
+ }catch(e){}
+ return null;
+}
+async function newsAnswer(){
+ try{
+   const rss='https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi';
+   const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss));
+   const d=await r.json();
+   if(d.status==='ok'&&d.items&&d.items.length){
+     return 'Aaj ki badi khabrein: '+d.items.slice(0,4).map((x,i)=>(i+1)+') '+x.title.replace(/\s*-\s*[^-]+$/,'')).join(' ');
+   }
+ }catch(e){}
+ return 'Dost, abhi khabar yahi nahi la paya, free khabar wala rasta jawab nahi de raha. Thodi der baad phir poochho, ya upar Gemini button se taaza khabar poochh lo. Website nahi khol raha hu.';
+}
+
 function brain(raw){
  const q=normalize(raw);
  raw=q.trim();
  const has=(...ws)=>ws.some(w=>q.includes(w));
+ const noOpen=has('kholna nahi','mat kholo','tum hi batao','khud batao','khud check','search karke batao','search karke','website mat','direct batao','yahi batao');
+ if(pendingCity && !has('mausam','weather')){pendingCity=false; return weatherAnswer('mausam '+raw, 'mausam '+raw);}
  // app kholo
- for(const k in appLinks){if(q.includes(k)&&(q.includes('kholo')||q.includes('khol')||q.includes('chalao')||q.includes('open'))){setTimeout(()=>openApp(k),600);return k+' khol raha hu dost.';}}
- if(has('gaana','gana','song','music')){setTimeout(()=>window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(raw.replace(/gaana|gana|song|music|chalao|sunao/gi,'').trim()||'hindi gaane'),'_blank'),600);return 'YouTube par gaana khol raha hu.';}
- if(has('mausam','weather','baarish')){setTimeout(()=>window.open('https://www.google.com/search?q='+encodeURIComponent('aaj ka mausam'),'_blank'),600);return 'Mausam khol raha hu dost.';}
- if(has('khabar','news','samachar')){setTimeout(()=>window.open('https://www.google.com/search?q='+encodeURIComponent('aaj ki taaza khabar hindi'),'_blank'),600);return 'Aaj ki khabar khol raha hu.';}
+ for(const k in appLinks){if(!noOpen&&q.includes(k)&&(q.includes('kholo')||q.includes('khol')||q.includes('chalao')||q.includes('open'))){setTimeout(()=>openApp(k),600);return k+' khol raha hu dost.';}}
+ if(has('gaana','gana','song','music')&&!noOpen){setTimeout(()=>window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(raw.replace(/gaana|gana|song|music|chalao|sunao/gi,'').trim()||'hindi gaane'),'_blank'),600);return 'YouTube par gaana khol raha hu.';}
+ if(has('mausam','weather','baarish')){return weatherAnswer(q,raw);}
+ if(has('khabar','news','samachar')){return newsAnswer();}
  if(has('gk','sawal poochho','question'))return gk[Math.floor(Math.random()*gk.length)];
  if(has('battery')){if(navigator.getBattery){navigator.getBattery().then(b=>{const t='Battery '+Math.round(b.level*100)+'% hai'+(b.charging?', charging ho rahi hai.':'.');add(t,'vicky');speak(t);});return 'Battery dekh raha hu...';}return 'Is browser mein battery nahi dikh rahi dost.';}
  if(has('call karo','phone karo','dial')){const n=raw.replace(/[^0-9]/g,'');if(n.length>=10){setTimeout(()=>location.href='tel:'+n,600);return 'Dialer khol raha hu, call tum lagao.';}togglePanel('callPanel');return 'Number likho, dialer khol dunga.';}
@@ -250,8 +370,10 @@ function brain(raw){
  if(has('timer','alarm','reminder','yaad dilao')){togglePanel('timerPanel');return 'Kitne minute baad yaad dilau? Upar likh do.';}
  if(has('note','likh lo','save karo')){togglePanel('notePanel');return 'Note upar likho, phone mein save ho jayega.';}
  if(has('to-do','todo','kaam ki list')){togglePanel('todoPanel');return 'Kaam upar likho, list mein add ho jayega.';}
+ if(has('photo edit','tasveer edit','photo ka edit')){openEditor('photoPanel');return 'Photo edit wala hissa khol diya dost. Photo chuno ya camera se khicho, filter lagao, text likho, phir Download dabao. Sab yahi hoga, free.';}
+ if(has('video edit','video ka edit')){openEditor('videoPanel');return 'Video edit wala hissa khol diya dost. Video chuno, trim, speed, filter, text lagao, phir Download dabao. Sab yahi hoga, free.';}
  if(has('camera','photo khicho','torch')){togglePanel('camPanel');return 'Camera wala hissa khol diya, button dabao.';}
- if(has('search karo','google par')){const term=raw.replace(/search karo|google par|dhundho/gi,'').trim();setTimeout(()=>window.open('https://www.google.com/search?q='+encodeURIComponent(term),'_blank'),600);return 'Google par dhundh raha hu: '+term;}
+ if(has('search karo','google par')&&!noOpen){const term=raw.replace(/search karo|google par|dhundho/gi,'').trim();setTimeout(()=>window.open('https://www.google.com/search?q='+encodeURIComponent(term),'_blank'),600);return 'Google par dhundh raha hu: '+term;}
 
  // calculator
  let m=raw.replace(/,/g,'').match(/(-?\d+(?:\.\d+)?)\s*(guna|multiply|x|\*|plus|jama|\+|minus|ghata|-|bhag|divide|\/)\s*(-?\d+(?:\.\d+)?)/i);
@@ -286,10 +408,10 @@ function brain(raw){
  if(has('khana','bhookh'))return 'Khana kha lo dost, sehat sabse pehle. Blinkit kholna hai to bolo: blinkit kholo.';
  if(has('neend','so jao','sona hai'))return 'Aaram karo dost, neend bhi zaroori hai. Kal phir baat karenge.';
  if(has('gemini se poochho','chatgpt se poochho','bada sawal')){togglePanel('aiPanel');return 'Upar AI HUB mein Gemini aur ChatGPT ke button hain dost, ek dabao aur wahan sawal poochho. Free limit website ki hogi.';}
- if(has('kya kar sakte','kya kya kar','tum kya kar','kya kaam kar','kya kya','help','madad'))return 'Main ye sab kar sakta hu: YouTube Instagram WhatsApp Telegram Google Maps Blinkit kholna, call ka dialer, WhatsApp message, timer/alarm, notes, to-do list, camera/torch, mausam, khabar, gaana, battery, GK sawal, time, hisaab, joke, motivation, padhai aur video tips. Bolo: youtube kholo.';
- return fallbacks[(fallbackCount++)%fallbacks.length];
+ if(has('kya kar sakte','kya kya kar','tum kya kar','kya kaam kar','kya kya','help','madad'))return 'Main ye sab kar sakta hu: YouTube Instagram WhatsApp Telegram Google Maps Blinkit kholna, call ka dialer, WhatsApp message, timer/alarm, notes, to-do list, camera/torch, photo edit aur video edit yahi, mausam, khabar, gaana, battery, GK sawal, time, hisaab, joke, motivation, padhai aur video tips. Bolo: photo edit karo, ya video edit karo.';
+ return wikiAnswer(raw).then(t=>t||fallbacks[(fallbackCount++)%fallbacks.length]);
 }
-function ask(t){if(!t||!t.trim())return;add(t,'me');const r=brain(t);setTimeout(()=>{add(r,'vicky');speak(r);},250);}
+async function ask(t){if(!t||!t.trim())return;add(t,'me');status.textContent='Search karke jawab la raha hu...';try{const r=await brain(t);add(r,'vicky');speak(r);}catch(e){const r='Jawab laane mein dikkat aayi dost, net check karke phir bolo.';add(r,'vicky');speak(r);}}
 document.getElementById('sendBtn').onclick=()=>{ask(inp.value);inp.value='';};
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'){ask(inp.value);inp.value='';}});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -337,6 +459,158 @@ async function toggleMic(){
 }
 micBtn.onclick=toggleMic;
 orb.onclick=toggleMic;
+
+// ===== Photo / Video Edit (sab browser mein, free, upload nahi) =====
+let photoImg=null;
+function drawPhoto(){
+ const c=document.getElementById('photoCanvas'); if(!photoImg)return;
+ const crop=document.getElementById('photoCrop').value;
+ let W,H,sx=0,sy=0,sw=photoImg.naturalWidth,sh=photoImg.naturalHeight;
+ if(crop==='square'){W=H=1080; const side=Math.min(sw,sh); sx=(sw-side)/2; sy=(sh-side)/2; sw=sh=side;}
+ else if(crop==='reel'){W=1080;H=1920; const target=9/16; if(sw/sh>target){const nw=sh*target;sx=(sw-nw)/2;sw=nw;}else{const nh=sw/target;sy=(sh-nh)/2;sh=nh;}}
+ else{const scale=Math.min(1,1600/Math.max(sw,sh)); W=Math.round(sw*scale); H=Math.round(sh*scale);}
+ c.width=W;c.height=H;c.style.display='block';
+ const ctx=c.getContext('2d');
+ const b=document.getElementById('photoBright').value, ct=document.getElementById('photoContrast').value, st=document.getElementById('photoSat').value;
+ document.getElementById('brightVal').textContent=b;document.getElementById('contrastVal').textContent=ct;document.getElementById('satVal').textContent=st;
+ ctx.filter='brightness('+b+'%) contrast('+ct+'%) saturate('+st+'%)';
+ ctx.drawImage(photoImg,sx,sy,sw,sh,0,0,W,H);
+ ctx.filter='none';
+ const txt=document.getElementById('photoText').value.trim();
+ if(txt){
+  const size=Math.round(document.getElementById('photoTextSize').value*(W/1080));
+  ctx.font='bold '+size+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
+  const words=txt.split(/\s+/),lines=[];let line='';
+  words.forEach(w=>{const test=line?line+' '+w:w;if(ctx.measureText(test).width>W*0.9&&line){lines.push(line);line=w;}else line=test;});
+  if(line)lines.push(line);
+  lines.forEach((ln,i)=>{
+   const y=H-24-(lines.length-1-i)*(size*1.2);
+   ctx.lineWidth=Math.max(3,size/10);ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(ln,W/2,y);
+   ctx.fillStyle=document.getElementById('photoTextColor').value;ctx.fillText(ln,W/2,y);
+  });
+ }
+}
+function loadPhotoFile(file){
+ if(!file)return;
+ const url=URL.createObjectURL(file);const img=new Image();
+ img.onload=()=>{photoImg=img;drawPhoto();document.getElementById('photoStatus').textContent='Photo aa gayi dost. Slider ghumao, size chuno, text likho, phir Download dabao.';add('Photo edit ke liye taiyaar hai dost.','vicky');};
+ img.onerror=()=>{document.getElementById('photoStatus').textContent='Ye photo khul nahi payi dost, dusri photo chuno.';};
+ img.src=url;
+}
+document.getElementById('photoFile').addEventListener('change',e=>loadPhotoFile(e.target.files[0]));
+document.getElementById('photoCam').addEventListener('change',e=>loadPhotoFile(e.target.files[0]));
+['photoCrop','photoBright','photoContrast','photoSat','photoText','photoTextColor','photoTextSize'].forEach(id=>{
+ document.getElementById(id).addEventListener('input',drawPhoto);
+ document.getElementById(id).addEventListener('change',drawPhoto);
+});
+function resetPhoto(){
+ document.getElementById('photoBright').value=100;document.getElementById('photoContrast').value=100;document.getElementById('photoSat').value=100;
+ document.getElementById('photoText').value='';document.getElementById('photoCrop').value='original';drawPhoto();
+}
+function downloadPhoto(){
+ if(!photoImg){add('Pehle photo chuno dost, phir download hoga.','vicky');return;}
+ drawPhoto();
+ document.getElementById('photoCanvas').toBlob(blob=>{
+  if(!blob){add('Photo download nahi ho paya dost, phir try karo.','vicky');return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vicky-photo-edit.png';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  document.getElementById('photoStatus').textContent='Photo download ho gayi dost ✅';
+  add('Photo download ho gayi dost ✅','vicky');speak('Photo download ho gayi');
+ },'image/png');
+}
+
+const vidFilters={none:'none',bright:'brightness(1.25) contrast(1.05)',vivid:'saturate(1.7) contrast(1.12)',bw:'grayscale(1) contrast(1.1)',warm:'sepia(.45) saturate(1.3) brightness(1.05)'};
+let vidURL=null;
+const vPrev=document.getElementById('videoPreview');
+document.getElementById('videoFile').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(vidURL)URL.revokeObjectURL(vidURL);
+ vidURL=URL.createObjectURL(f);vPrev.src=vidURL;vPrev.style.display='block';
+ vPrev.onloadedmetadata=()=>{
+  document.getElementById('vidEnd').placeholder='poora video ('+Math.round(vPrev.duration)+' second)';
+  document.getElementById('videoStatus').textContent='Video aa gaya dost, kul '+Math.round(vPrev.duration)+' second ka hai. Trim, speed, filter lagao, phir Edit Dekho ya Download dabao.';
+  add('Video edit ke liye taiyaar hai dost.','vicky');
+ };
+});
+function vidSettings(){
+ const start=Math.max(0,parseFloat(document.getElementById('vidStart').value)||0);
+ let end=parseFloat(document.getElementById('vidEnd').value);
+ if(!end||isNaN(end)||end<=start)end=vPrev.duration||0;
+ if(vPrev.duration)end=Math.min(end,vPrev.duration);
+ return {start:start,end:end,speed:parseFloat(document.getElementById('vidSpeed').value)||1,
+  filter:vidFilters[document.getElementById('vidFilter').value]||'none',
+  text:document.getElementById('vidText').value.trim(),mute:document.getElementById('vidMute').checked};
+}
+function previewVideoEdit(){
+ if(!vidURL){add('Pehle video chuno dost.','vicky');return;}
+ const s=vidSettings();
+ vPrev.style.filter=s.filter;vPrev.playbackRate=s.speed;vPrev.muted=s.mute;
+ vPrev.currentTime=s.start;
+ const stopAt=()=>{if(vPrev.currentTime>=s.end){vPrev.pause();vPrev.removeEventListener('timeupdate',stopAt);}};
+ vPrev.addEventListener('timeupdate',stopAt);
+ vPrev.play().catch(()=>{});
+ document.getElementById('videoStatus').textContent='Edit chal raha hai: '+s.start+' se '+Math.round(s.end)+' second, speed '+s.speed+'x'+(s.mute?', awaaz band':'')+(s.text?', text: '+s.text:'')+'. Theek lage to Download dabao.';
+}
+async function downloadVideo(){
+ const status=document.getElementById('videoStatus'),btn=document.getElementById('vidDownloadBtn');
+ if(!vidURL){add('Pehle video chuno dost, phir download hoga.','vicky');return;}
+ if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream){
+  status.textContent='Dost, is browser mein video download banana support nahi hai. Isi link ko Chrome mein kholo, wahan video edit download hoga. Preview yahi dekh sakte ho.';
+  add('Is browser mein video download nahi banega dost, Chrome mein kholo.','vicky');return;
+ }
+ const s=vidSettings();
+ if(s.end<=s.start){status.textContent='Trim sahi likho dost, khatam wala second shuru wale se bada ho.';return;}
+ btn.disabled=true;
+ try{
+  const scale=Math.min(1,720/(vPrev.videoWidth||720));
+  const W=Math.max(2,Math.round((vPrev.videoWidth||720)*scale/2)*2),H=Math.max(2,Math.round((vPrev.videoHeight||1280)*scale/2)*2);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
+  const stream=c.captureStream(30);
+  if(!s.mute){
+   try{
+    const vs=(vPrev.captureStream?vPrev.captureStream():null);
+    if(vs)vs.getAudioTracks().forEach(t=>stream.addTrack(t));
+   }catch(e){}
+  }
+  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(m=>{try{return MediaRecorder.isTypeSupported(m);}catch(e){return false;}});
+  const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:5000000}:undefined);
+  const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  const done=new Promise(res=>{rec.onstop=res;});
+  vPrev.style.filter='none';vPrev.playbackRate=s.speed;vPrev.muted=s.mute;
+  vPrev.currentTime=s.start;
+  await new Promise(res=>{const h=()=>{vPrev.removeEventListener('seeked',h);res();};vPrev.addEventListener('seeked',h);setTimeout(res,1500);});
+  status.textContent='Video ban raha hai dost... '+Math.round(s.start)+' se '+Math.round(s.end)+' second. Page band mat karo.';
+  add('Video ban raha hai dost, thoda ruko...','vicky');
+  rec.start(250);
+  await vPrev.play();
+  await new Promise(res=>{
+   const draw=()=>{
+    ctx.filter=s.filter;ctx.drawImage(vPrev,0,0,W,H);ctx.filter='none';
+    if(s.text){
+     const size=Math.round(W*0.07);ctx.font='bold '+size+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
+     ctx.lineWidth=Math.max(3,size/10);ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(s.text,W/2,H-24);
+     ctx.fillStyle='#ffffff';ctx.fillText(s.text,W/2,H-24);
+    }
+    if(vPrev.currentTime>=s.end||vPrev.ended){res();return;}
+    requestAnimationFrame(draw);
+   };
+   draw();
+  });
+  vPrev.pause();rec.stop();await done;
+  const type=mime&&mime.includes('mp4')?'video/mp4':'video/webm';
+  const blob=new Blob(chunks,{type:type});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='vicky-video-edit.'+(type==='video/mp4'?'mp4':'webm');a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  status.textContent='Video download ho gaya dost ✅ ('+(type==='video/mp4'?'MP4':'WebM')+' file hai)';
+  add('Video download ho gaya dost ✅','vicky');speak('Video download ho gaya');
+ }catch(e){
+  status.textContent='Video download nahi ban paya dost. Chhota video try karo, ya Chrome mein kholkar phir Download dabao.';
+  add('Video download nahi ban paya dost, Chrome mein try karo.','vicky');
+ }
+ btn.disabled=false;
+}
+
 let deferred=null;
 const installBtn=document.getElementById('installBtn');
 if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){installBtn.textContent='✓ Install ho gaya';}
