@@ -215,8 +215,27 @@ function makePrompt(kind){const q=document.getElementById('aiAsk').value.trim()|
 
 const gk=[['Bharat ki rajdhani kya hai? Jawab: New Delhi','Bharat ka rashtriya pashu kaun sa hai? Jawab: Bengal Tiger','Rajasthan ki rajdhani kya hai? Jawab: Jaipur','Pani ka chemical formula kya hai? Jawab: H2O','Bharat ke pehle rashtrapati kaun the? Jawab: Dr Rajendra Prasad']][0];
 
+// Hindi (Devanagari) + Hinglish dono samajhne ke liye shabdon ko ek roop mein badlo
+const hindiMap={'हेलो':'hello','हैलो':'hello','नमस्ते':'namaste','नमस्कार':'namaste','दोस्त':'dost','तुम':'tum','तुम्हारा':'tumhara','तुम्हें':'tumhe','मेरे':'mere','मेरा':'mera','मुझे':'mujhe','लिए':'liye','क्या':'kya','कर':'kar','करो':'karo','सकते':'sakte','सकता':'sakta','हो':'ho','है':'hai','कैसे':'kaise','कैसा':'kaisa','हाल':'haal','नाम':'naam','कौन':'kaun','समय':'samay','बजे':'baje','तारीख':'tarikh','आज':'aaj','कल':'kal','दिन':'din','जोक':'joke','चुटकुला':'joke','हंसाओ':'hasao','हँसाओ':'hasao','सुनाओ':'sunao','प्रेरणा':'motivation','हौसला':'hausla','उदास':'udaas','परेशान':'pareshan','थक':'thak','हार':'haar','पढ़ाई':'padhai','पढाई':'padhai','परीक्षा':'pariksha','वीडियो':'video','फोटो':'photo','तस्वीर':'photo','गाना':'gaana','गीत':'gaana','मौसम':'mausam','बारिश':'baarish','खबर':'khabar','समाचार':'khabar','हिसाब':'hisaab','गुणा':'guna','जमा':'jama','जोड़':'jama','घटा':'ghata','भाग':'bhag','खोलो':'kholo','खोल':'khol','चलाओ':'chalao','बनाओ':'banao','बनाना':'banana','बनाऊं':'banao','बनाऊँ':'banao','टिप्स':'tips','कैसे':'kaise','मदद':'madad','शुक्रिया':'shukriya','धन्यवाद':'dhanyavaad','पैसा':'paisa','पैसे':'paise','कमाई':'kamai','सपना':'sapna','अलविदा':'alvida','शुभ':'shubh','रात्रि':'raatri','यूट्यूब':'youtube','इंस्टाग्राम':'instagram','इन्स्टाग्राम':'instagram','व्हाट्सएप':'whatsapp','टेलीग्राम':'telegram','गूगल':'google','मैप':'maps','ब्लिंकिट':'blinkit','कॉल':'call','फोन':'phone','टाइमर':'timer','अलार्म':'alarm','नोट':'note','कैमरा':'camera','टॉर्च':'torch','बैटरी':'battery','खोजो':'search karo','ढूंढो':'search karo','ढूँढो':'search karo','चैनल':'channel','रील':'reel','शॉर्ट्स':'shorts','कितने':'kitne','कितना':'kitna','बताओ':'batao','बता':'bata','चाहिए':'chahiye','अभी':'abhi','मिनट':'minute','याद':'yaad','दिलाओ':'dilao','लिख':'likh','लो':'lo','काम':'kaam','सवाल':'sawal','पूछो':'poochho','पूछ':'poochh','जेमिनी':'gemini','चैटजीपीटी':'chatgpt','शून्य':'0','एक':'1','दो':'2','तीन':'3','चार':'4','पांच':'5','पाँच':'5','छह':'6','सात':'7','आठ':'8','नौ':'9','दस':'10','बीस':'20','पच्चीस':'25','पचास':'50','सौ':'100','हजार':'1000'};
+const hindiDigits={'०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'};
+function normalize(raw){
+ let t=' '+String(raw||'').toLowerCase().trim()+' ';
+ for(const d in hindiDigits)t=t.split(d).join(hindiDigits[d]);
+ // lambe shabd pehle taaki chhote shabd unhe na kaatein
+ Object.keys(hindiMap).sort((a,b)=>b.length-a.length).forEach(k=>{t=t.split(k).join(' '+hindiMap[k]+' ');});
+ return t.replace(/\s+/g,' ');
+}
+let fallbackCount=0;
+const fallbacks=[
+ 'Ye wala sawal mere chhote dimaag se bahar hai dost. Upar AI HUB mein Gemini ya ChatGPT ka button hai, wahan yehi sawal poochho, bada jawab milega. Ya mujhse bolo: ek joke sunao.',
+ 'Samajh nahi aaya dost, par haar nahi maani. Bade sawal ke liye upar Gemini/ChatGPT button dabao. Chhote kaam mujhse bolo, jaise mausam batao ya youtube kholo.',
+ 'Iska jawab mere paas nahi hai. Upar AI HUB se Gemini kholo, wahan sab samjhega. Main time, hisaab, joke, gaana, mausam aur app kholne mein tez hu.',
+ 'Ye baat mere liye nayi hai dost. ChatGPT ya Gemini button upar hai, wahan poochh lo. Ya bolo: tum kya kar sakte ho, main apne saare kaam bata dunga.'
+];
+
 function brain(raw){
- const q=' '+raw.toLowerCase().trim()+' ';
+ const q=normalize(raw);
+ raw=q.trim();
  const has=(...ws)=>ws.some(w=>q.includes(w));
  // app kholo
  for(const k in appLinks){if(q.includes(k)&&(q.includes('kholo')||q.includes('khol')||q.includes('chalao')||q.includes('open'))){setTimeout(()=>openApp(k),600);return k+' khol raha hu dost.';}}
@@ -260,8 +279,14 @@ function brain(raw){
  if(has('photo banao','photo banwana','image banao')){togglePanel('aiPanel');return 'Photo ke liye upar prompt likho, phir Photo Prompt Banao dabao. Leonardo/Ideogram free website bhi upar hai.';}
  if(has('video banao','video banwana')){togglePanel('aiPanel');return 'Video ke liye upar prompt likho, phir Video Prompt Banao dabao. Runway/Kling free website bhi upar hai.';}
  if(has('ai hub','sab ai','ai tools'))return 'AI Hub upar hai dost. Chat, photo, video, gaana, code, padhai aur search ke sab bade AI free website button se khulenge. Duniya ke sab AI API se free nahi hote, free limit website ki hogi.';
- if(has('kya kar sakte','kya kya','help','madad'))return 'Main ye sab kar sakta hu: YouTube Instagram WhatsApp Telegram Google Maps Blinkit kholna, call ka dialer, WhatsApp message, timer/alarm, notes, to-do list, camera/torch, mausam, khabar, gaana, battery, GK sawal, time, hisaab, joke, motivation, padhai aur video tips. Bolo: youtube kholo.';
- return 'Ye baat main abhi samajh nahi paya dost. Main time, hisaab, joke, motivation, padhai tips aur video tips me madad kar sakta hu. Aise poochh ke dekho: "ek joke sunao" ya "25 guna 4".';
+ if(has('kaun banaya','kisne banaya','banaya kisne'))return 'Mujhe sabke liye free AI dost ke roop mein banaya gaya hai. Main bina paisa liye chhote kaam karta hu, bade sawal ke liye upar Gemini/ChatGPT hai.';
+ if(has('umar','age kitni'))return 'Meri umar nahi hoti dost, main ek AI hu. Tum batao, aaj kya kaam hai?';
+ if(has('kahan rehte','kaha rehte','ghar kahan'))return 'Main tumhare phone ke browser mein rehta hu dost, jab bulao hazir.';
+ if(has('khana','bhookh'))return 'Khana kha lo dost, sehat sabse pehle. Blinkit kholna hai to bolo: blinkit kholo.';
+ if(has('neend','so jao','sona hai'))return 'Aaram karo dost, neend bhi zaroori hai. Kal phir baat karenge.';
+ if(has('gemini se poochho','chatgpt se poochho','bada sawal')){togglePanel('aiPanel');return 'Upar AI HUB mein Gemini aur ChatGPT ke button hain dost, ek dabao aur wahan sawal poochho. Free limit website ki hogi.';}
+ if(has('kya kar sakte','kya kya kar','tum kya kar','kya kaam kar','kya kya','help','madad'))return 'Main ye sab kar sakta hu: YouTube Instagram WhatsApp Telegram Google Maps Blinkit kholna, call ka dialer, WhatsApp message, timer/alarm, notes, to-do list, camera/torch, mausam, khabar, gaana, battery, GK sawal, time, hisaab, joke, motivation, padhai aur video tips. Bolo: youtube kholo.';
+ return fallbacks[(fallbackCount++)%fallbacks.length];
 }
 function ask(t){if(!t||!t.trim())return;add(t,'me');const r=brain(t);setTimeout(()=>{add(r,'vicky');speak(r);},250);}
 document.getElementById('sendBtn').onclick=()=>{ask(inp.value);inp.value='';};
